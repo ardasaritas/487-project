@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tabDiscover"
+        android:icon="@drawable/ic_discover"
+        android:title="@string/tab_discover" />
+    <item
+        android:id="@+id/tabLibrary"
+        android:icon="@drawable/ic_library"
+        android:title="@string/tab_library" />
+    <item
+        android:id="@+id/tabDownloads"
+        android:icon="@drawable/ic_downloads"
+        android:title="@string/tab_downloads" />
+</menu>

@@ -1,0 +1,38 @@
+package com.example.paper_tracker_project_487.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
+import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface PaperDao {
+
+    // A Flow sends a new list every time the table changes
+    @Query("SELECT * FROM papers ORDER BY publishedDate DESC")
+    fun observeAll(): Flow<List<PaperEntity>>
+
+    @Query("SELECT * FROM papers WHERE isBookmarked = 1 ORDER BY bookmarkedAt DESC")
+    fun observeBookmarked(): Flow<List<PaperEntity>>
+
+    @Query("SELECT * FROM papers WHERE arxivId = :arxivId")
+    fun getById(arxivId: String): Flow<PaperEntity?>
+
+    @Query("SELECT COUNT(*) FROM papers")
+    suspend fun count(): Int
+
+    // Inserts new papers and updates existing ones. Only the PaperMetadata columns are written.
+    @Upsert(entity = PaperEntity::class)
+    suspend fun upsertAll(papers: List<PaperMetadata>)
+
+    @Query("UPDATE papers SET isBookmarked = :isBookmarked, bookmarkedAt = :bookmarkedAt WHERE arxivId = :arxivId")
+    suspend fun setBookmarked(arxivId: String, isBookmarked: Boolean, bookmarkedAt: Long?)
+
+    @Query("UPDATE papers SET isRead = :isRead WHERE arxivId = :arxivId")
+    suspend fun setRead(arxivId: String, isRead: Boolean)
+
+    @Query("UPDATE papers SET localPdfPath = :path WHERE arxivId = :arxivId")
+    suspend fun setLocalPath(arxivId: String, path: String?)
+}
