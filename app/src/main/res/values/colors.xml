@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Light color scheme (dark values are in values-night/colors.xml) -->
+    <color name="primary">#3949AB</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#DEE0FF</color>
+    <color name="on_primary_container">#00105C</color>
+    <color name="secondary">#006A60</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#9EF2E4</color>
+    <color name="on_secondary_container">#00201C</color>
+    <color name="background">#FBF8FF</color>
+    <color name="on_background">#1B1B21</color>
+    <color name="surface">#FBF8FF</color>
+    <color name="on_surface">#1B1B21</color>
+    <color name="surface_variant">#E3E1EC</color>
+    <color name="on_surface_variant">#46464F</color>
+    <color name="surface_container">#EFEDF5</color>
 </resources>
