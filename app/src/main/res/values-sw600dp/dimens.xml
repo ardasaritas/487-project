@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablets: wider side margins so lines of text do not get too long -->
+    <dimen name="paper_content_padding">80dp</dimen>
+</resources>
