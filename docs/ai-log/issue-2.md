@@ -26,6 +26,36 @@ Owner: Işık Dönger · Branch: `issue-2-setup`
 
 **Result:** Committed the work in small commits, pushed `issue-2-setup` and opened the pull request for issue #2. No code changes. Owner should review the PR and tick the issue's checklists before merging.
 
+### Prompt 3
+
+- **Tool:** Claude Code
+- **By:** Işık Dönger
+- **Time:** 2026-12-14 (added by the agent: the hook did not run)
+
+> Yes, do both
+
+**Result:** Ticked the 12 verified items on issue #2 and updated the testing note in PR #17 (a fresh clone builds). No code changes. Owner still has to check Database Inspector, try a real small and large screen, and tell the team.
+
+### Prompt 4
+
+- **Tool:** Claude Code
+- **By:** Işık Dönger
+- **Time:** 2026-12-14 (added by the agent: the hook did not run)
+
+> Why did we used Flow instead of LiveData and KSP instead of kapt. What is the differences and our reason to choose?
+
+**Result:** Explained both choices and added two questions to the demo notes. No code changes.
+
+### Prompt 5
+
+- **Tool:** Claude Code
+- **By:** Işık Dönger
+- **Time:** 2026-12-14 (added by the agent: the hook did not run)
+
+> What does suspend do?
+
+**Result:** Explained `suspend` with examples from the repository and added a demo answer. No code changes.
+
 ## Match report
 
 **1. Lecture / lab match**
@@ -93,6 +123,14 @@ Not covered: a fresh clone was not re-tested.
   **A:** SQLite has no list type, so authors and categories are saved as one text, one item per line.
 - **Q:** Why call `setOnApplyWindowInsetsListener`?
   **A:** The app draws edge to edge, so padding keeps content out from under the system bars.
+
+- **Q:** Why `Flow` and not `LiveData` as in the lecture?
+  **A:** Both update the screen when the table changes. `Flow` is plain Kotlin, has operators such as `combine` and `map` (useful for search), and fits coroutines. It is not lifecycle-aware by itself, so screens collect it inside `repeatOnLifecycle`.
+- **Q:** Why KSP and not kapt as in the lecture?
+  **A:** Both generate Room's code. kapt first turns Kotlin into Java stubs; KSP reads Kotlin directly, so it is faster. AGP 9's built-in Kotlin also does not accept the old `kotlin-kapt` plugin.
+
+- **Q:** What does `suspend` do?
+  **A:** It marks a function that can pause without blocking its thread and continue later. It can only be called from a coroutine or another `suspend` function. It does not by itself move work to a background thread; Room's `suspend` DAO functions do that for us.
 
 ### Live change I could make on request
 - **Add `notes: String?` to `PaperEntity`:** add `val notes: String? = null`, raise `version` to 2 in `AppDatabase`, and either add a `Migration(1, 2)` with `ALTER TABLE papers ADD COLUMN notes TEXT` or use `fallbackToDestructiveMigration` (which erases the data). Without one, the app crashes on opening the old database.
