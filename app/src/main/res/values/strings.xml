@@ -8,4 +8,25 @@
     <string name="placeholder_discover">Papers will be listed here.</string>
     <string name="placeholder_library">Your saved papers will appear here.</string>
     <string name="placeholder_downloads">Downloaded PDFs will appear here.</string>
+
+    <string name="tab_bookmarks">Bookmarks</string>
+    <string name="tab_collections">Collections</string>
+
+    <string name="new_collection">New collection</string>
+    <string name="rename_collection">Rename collection</string>
+    <string name="collection_name">Collection name</string>
+    <string name="collection_options">Collection options</string>
+    <string name="collections_empty">No collections yet. Tap + to create one.</string>
+    <string name="collections_error">Could not load your collections.</string>
+    <string name="delete_collection_title">Delete \"%1$s\"?</string>
+    <string name="delete_collection_message">The papers stay in your library.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+
+    <plurals name="paper_count">
+        <item quantity="one">%d paper</item>
+        <item quantity="other">%d papers</item>
+    </plurals>
 </resources>
