@@ -2,6 +2,25 @@
 
 Guidance for AI coding agents (Claude, Copilot, Cursor, Codex, Gemini …) working on this repository. Read this file fully before changing code.
 
+## First: course materials (every session)
+
+Each teammate keeps the CTIS487 lab guides and lecture examples in a local folder. Agents use them so the code matches what the course teaches.
+
+1. Look for **`.agent-local.md`** at the repo root. It's per-person and gitignored, so it's never committed.
+2. **If it's missing** (first session on this machine), ask the user before doing anything else:
+   > "Where is your folder with the CTIS487 lab guides and lecture examples? (absolute path, e.g. `~/ctis487`)"
+
+   Check that the path exists, then create `.agent-local.md`:
+   ```markdown
+   # Local agent settings (not committed)
+   course_materials: /absolute/path/to/ctis487
+   ```
+   If the user has no such folder, write `course_materials: none` and don't ask again.
+3. **If it exists,** read `course_materials` and briefly scan that folder's structure (lab and lecture names) at the start of the session. In Claude Code, if reading outside the repo is blocked, ask the user to run `/add-dir <path>`.
+4. **When implementing,** look in that folder first for an example of the same thing (View Binding, RecyclerView adapter, Room DAO, Retrofit service, WorkManager, SoundPool, gestures …) and follow its structure, naming and APIs, so the code looks like what was taught. Tell the user which example you based the code on, and log it in the prompt's **Result**.
+5. **Don't copy lab code or UI verbatim.** The rubric requires the project to be "different than the lab guides", so reuse the patterns, not the screens or text.
+6. Treat the folder as **read-only reference**. Never modify it, and never copy its files into this repo.
+
 ## Project
 
 **Research Paper Tracker**: a native Android app (Kotlin) for discovering, organizing and reading arXiv research papers.
@@ -119,7 +138,7 @@ Work is split into stages, and each issue belongs to one stage and one owner:
 3. **Small commits** with clear messages. Never commit `build/`, `.gradle/`, `.idea/` or `local.properties` (see `.gitignore`).
 4. **One PR per issue** into `main`, with `Closes #<number>` in the description. Don't push directly to `main`.
 5. **Don't change another stage's code** without saying so in the PR. If a contract another issue relies on changes (an entity field, a DAO method, the JSON schema), update that issue too.
-6. **Tick the acceptance criteria and the Definition of done** in the issue before merging.
+6. **Tick the acceptance criteria and the Definition of done** in the issue before merging. The PR must include `docs/ai-log/issue-<number>.md` with no `_pending_` results.
 7. New issues use the **Feature / task** template (`.github/ISSUE_TEMPLATE/`), with `stage-*`, `FR-*` / `NFR-*` and `rubric:*` labels.
 
 ## AI usage rules (course requirement)
@@ -130,9 +149,39 @@ Agents must therefore:
 - **Explain every change.** After editing, summarize in plain language what changed, why, which Android concept it uses (e.g. "DiffUtil compares old and new lists so only changed rows redraw"), and how to test it. A teammate must be able to answer questions on it without the agent.
 - **Prefer simple, standard, readable code** over clever abstractions. No Hilt / Dagger, no multi-module setup, no Compose, no extra architecture layers beyond the ones above. Plain constructors or a simple singleton are fine.
 - **Don't generate large unexplained blocks.** Work in steps the owner can follow and review.
-- **Remind the owner to record the prompt** in the issue's **AI prompts used** table (tool, prompt, file, what was changed) and to fill in **What I must be able to explain in the demo**.
+- **Keep the AI log** (next section) without being asked. The team doesn't fill it in by hand.
 - **Never fabricate** test results, device lists or report data for the Device Farm report.
 - Point out anything that could cost rubric points (see the table above) before making the change.
+
+## AI log (automatic, mandatory)
+
+Every prompt and the demo notes for each issue live in **`docs/ai-log/issue-<number>.md`**, committed with the code. The issue number comes from the current branch (`issue-<number>-<short-name>`). If the branch has no issue number, use `docs/ai-log/general.md`. Format and examples: [`docs/ai-log/README.md`](docs/ai-log/README.md), [`docs/ai-log/TEMPLATE.md`](docs/ai-log/TEMPLATE.md).
+
+For **every** prompt you receive, do the following:
+
+1. **Log the prompt.**
+   - **Claude Code:** the `UserPromptSubmit` hook (`.claude/hooks/log-prompt.sh`) has already appended it. Don't add it again.
+   - **Every other agent** (Copilot, Cursor, Codex, Gemini …): before doing anything else, create the file from `TEMPLATE.md` if it's missing. Then append a block to the end of the `## AI prompts` section, before `## What I must be able to explain in the demo`:
+     ```markdown
+     ### Prompt <n>
+
+     - **Tool:** <your tool and model>
+     - **By:** <git user.name>
+     - **Time:** <YYYY-MM-DD HH:MM>
+
+     > <the user's prompt, verbatim, every line prefixed with "> ">
+
+     **Result:** _pending_
+     ```
+2. **Fill in the result.** When you finish, replace the latest `**Result:** _pending_` with 1–3 lines saying which files you changed and what you did, and whether the owner should review or change anything. Never edit or delete earlier prompts.
+3. **Update the demo notes.** Keep `## What I must be able to explain in the demo` current for the whole issue, not only the last prompt:
+   - **How it works:** the flow in plain language
+   - **Key files:** each one with its role
+   - **Likely instructor questions:** at least 5 questions with short, correct answers
+   - **Live change I could make on request:** one or two small changes, with where to make them
+4. **Commit the log** with the code change, in the same commit or PR.
+
+Before the PR is opened, there must be no `_pending_` result left, and the demo notes must cover everything the issue added. The PR description links the log file. The issue's **AI prompts used** and **demo** sections just point to it.
 
 ## Style
 

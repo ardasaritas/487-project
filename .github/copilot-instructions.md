@@ -1,0 +1,1 @@
+Follow the rules in [AGENTS.md](../AGENTS.md) at the repository root, especially the **AI log** section: log every prompt verbatim and keep the demo notes in `docs/ai-log/issue-<number>.md` up to date.

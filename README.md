@@ -135,6 +135,10 @@ Or open the folder in Android Studio, let Gradle sync, and press **Run ▶**.
 | **Başak Uran** | Stage 3: features and quality | Search and filters, offline PDF reading, reliability, UI polish and device testing report |
 | **Everyone** | Final | Google Play Store steps, demo rehearsal, submission |
 
+### AI usage log
+
+AI tools are allowed in this course, but every prompt must be shown in the demo. Coding agents log this automatically: every prompt (verbatim), what it changed, and demo notes for each issue go to [`docs/ai-log/`](docs/ai-log/), one file per issue, committed with the code. Claude Code does it through a hook in `.claude/`, and other agents (Copilot, Cursor, Codex, Gemini) follow the rules in [`AGENTS.md`](AGENTS.md).
+
 Work is tracked in [GitHub Issues](https://github.com/ardasaritas/487-project/issues). See [`AGENTS.md`](AGENTS.md) for contribution rules and how AI tools are used in this project.
 
 ## License

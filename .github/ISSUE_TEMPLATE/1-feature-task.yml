@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ## Research Paper Tracker task
-        Fill in every section. This issue is also your **demo prep sheet**: the instructor questions every member about the parts they built, and AI prompts must be shown in the presentation.
+        Fill in every section. AI prompts and demo notes are logged **automatically** by the coding agent in `docs/ai-log/issue-<number>.md` (see AGENTS.md); read them before the demo, because the instructor questions every member and the prompts must be shown.
 
         **Deadline:** 20.12.2026, 23:00 (Moodle closes, 20 point penalty if late).
         **Stages:** 1 = Mon–Tue (foundation), 2 = Wed–Thu (data), 3 = Fri–Sat (features and quality), Sun = everyone (Play Store steps, rehearsal, submission).
@@ -200,27 +200,22 @@ body:
     attributes:
       label: AI prompts used
       description: |
-        **Required by the course:** every AI prompt must be shown in the presentation. Paste each prompt (or link to a shared chat / log), the tool used, and what you kept or changed. Example: Claude, "Create a Room entity for an arXiv paper with id, title, authors…", used for PaperEntity.kt, changed LiveData to Flow.
+        **Filled automatically.** The coding agent logs every prompt verbatim, with its result, in `docs/ai-log/issue-<number>.md` (see AGENTS.md). Just keep the link below with the right number.
       value: |
-        | # | Tool | Prompt (full text or link) | Used for (file) | What I changed |
-        |---|------|----------------------------|-----------------|----------------|
-        | 1 |      |                            |                 |                |
+        Logged automatically in `docs/ai-log/issue-<number>.md`.
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: explain-in-demo
     attributes:
       label: What I must be able to explain in the demo
       description: |
-        The instructor questions **every** member about **any** part of the project and may ask for a live change. List the concepts, code paths and likely questions for this issue, and a small live change you could make on request.
-      placeholder: |
-        - Why Room needs a DAO and how @Query is checked at compile time
-        - Why DAO calls are suspend / run on Dispatchers.IO
-        - Where the database instance is created and why it is a singleton
-        - Likely live change: add a "notes" column to PaperEntity (requires a migration or version bump)
+        **Filled automatically.** The agent keeps the demo notes (how it works, key files, likely questions with answers, a live change) in the same `docs/ai-log/issue-<number>.md`. Add anything extra here if you want.
+      value: |
+        See the demo section of `docs/ai-log/issue-<number>.md`.
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: screenshots
@@ -251,6 +246,6 @@ body:
         - label: Uses View Binding (no `findViewById`) and keeps code in the right package (ui / data / network / worker …)
         - label: Strings, colors and dimensions are in resources (no hard-coded UI text); images have multi-resolution assets or vectors
         - label: Network and database work runs off the main thread; errors, empty and loading states are handled
-        - label: AI prompts are recorded above
+        - label: "`docs/ai-log/issue-<number>.md` is in the PR, with every prompt's result filled in and complete demo notes"
         - label: I can explain every line I added and make a small change to it live
         - label: Teammates whose issues this blocks have been told it is ready
