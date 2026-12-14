@@ -5,4 +5,12 @@
     <dimen name="dialog_padding">24dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="fab_clearance">88dp</dimen>
+
+
+    <!-- Paper list and details (#4) -->
+    <dimen name="paper_content_padding">16dp</dimen>
+    <dimen name="paper_card_padding">16dp</dimen>
+    <dimen name="paper_item_gap">8dp</dimen>
+    <dimen name="paper_text_gap">4dp</dimen>
+    <dimen name="paper_bookmark_icon">24dp</dimen>
 </resources>

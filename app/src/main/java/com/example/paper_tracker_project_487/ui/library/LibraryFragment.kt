@@ -51,7 +51,7 @@ class LibraryFragment : Fragment() {
     }
 
     private fun showTab(position: Int) {
-        val fragment = if (position == 0) BookmarksFragment() else CollectionsFragment()
+        val fragment = if (position == 0) LibraryPapersFragment() else CollectionsFragment()
         childFragmentManager.commit { replace(R.id.libraryContainer, fragment) }
     }
 

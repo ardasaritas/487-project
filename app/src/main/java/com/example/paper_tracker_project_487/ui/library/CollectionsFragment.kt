@@ -26,7 +26,7 @@ class CollectionsFragment : Fragment() {
 
     private val viewModel: LibraryViewModel by activityViewModels()
 
-    private val adapter = CollectionAdapter(::showMenu)
+    private val adapter = CollectionAdapter(::openCollection, ::showMenu)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -71,6 +71,11 @@ class CollectionsFragment : Fragment() {
             UiState.Error -> binding.message.setText(R.string.collections_error)
             UiState.Loading -> Unit
         }
+    }
+
+    private fun openCollection(item: CollectionWithPapers) {
+        val collection = item.collection
+        startActivity(CollectionActivity.newIntent(requireContext(), collection.id, collection.name))
     }
 
     private fun showMenu(anchor: View, item: CollectionWithPapers) {

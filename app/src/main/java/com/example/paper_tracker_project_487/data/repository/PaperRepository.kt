@@ -37,6 +37,10 @@ class PaperRepository(context: Context) {
         paperDao.setBookmarked(arxivId, isBookmarked, time)
     }
 
+    // For Undo: puts back the old state together with the old time, so the order stays
+    suspend fun restoreBookmark(arxivId: String, isBookmarked: Boolean, bookmarkedAt: Long?) =
+        paperDao.setBookmarked(arxivId, isBookmarked, bookmarkedAt)
+
     suspend fun setRead(arxivId: String, isRead: Boolean) = paperDao.setRead(arxivId, isRead)
 
     suspend fun setLocalPath(arxivId: String, path: String?) = paperDao.setLocalPath(arxivId, path)

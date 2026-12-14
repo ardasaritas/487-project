@@ -20,4 +20,11 @@
     <!-- Background behind a row while it is swiped -->
     <color name="swipe_add">#9EF2E4</color>
     <color name="swipe_remove">#FFDAD6</color>
+
+    <!-- App icon (#4), the same in light and dark mode -->
+    <color name="ic_launcher_background_color">#3949AB</color>
+    <color name="ic_launcher_paper">#FFFFFF</color>
+    <color name="ic_launcher_fold">#BAC3FF</color>
+    <color name="ic_launcher_accent">#82D5C8</color>
+    <color name="ic_launcher_lens">#DEE0FF</color>
 </resources>

@@ -11,6 +11,7 @@ import com.example.paper_tracker_project_487.data.local.entity.CollectionWithPap
 import com.example.paper_tracker_project_487.databinding.ItemCollectionBinding
 
 class CollectionAdapter(
+    private val onClick: (item: CollectionWithPapers) -> Unit,
     private val onMoreClick: (anchor: View, item: CollectionWithPapers) -> Unit
 ) : ListAdapter<CollectionWithPapers, CollectionAdapter.CollectionViewHolder>(Diff) {
 
@@ -28,6 +29,7 @@ class CollectionAdapter(
         with(holder.binding) {
             collectionName.text = item.collection.name
             paperCount.text = root.resources.getQuantityString(R.plurals.paper_count, count, count)
+            root.setOnClickListener { onClick(item) }
             moreButton.setOnClickListener { onMoreClick(it, item) }
         }
     }
