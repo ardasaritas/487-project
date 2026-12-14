@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screen_padding">16dp</dimen>
+    <dimen name="item_spacing">8dp</dimen>
+    <dimen name="dialog_padding">24dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="fab_clearance">88dp</dimen>
+
 
     <!-- Paper list and details (#4) -->
     <dimen name="paper_content_padding">16dp</dimen>

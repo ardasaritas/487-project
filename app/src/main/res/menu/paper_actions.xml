@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/actionToggleRead"
+        android:title="@string/detail_mark_read" />
+    <item
+        android:id="@+id/actionAddToCollection"
+        android:title="@string/add_to_collection" />
+</menu>

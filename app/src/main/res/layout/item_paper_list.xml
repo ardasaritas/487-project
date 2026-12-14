@@ -18,6 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -38,6 +39,15 @@
                 android:layout_marginStart="@dimen/paper_item_gap"
                 app:tint="?attr/colorPrimary"
                 tools:src="@drawable/ic_bookmark_outline" />
+
+            <ImageButton
+                android:id="@+id/btnOptions"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/paper_options"
+                app:srcCompat="@drawable/ic_more"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
         <TextView

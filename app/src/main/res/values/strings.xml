@@ -8,6 +8,27 @@
     <string name="placeholder_library">Your saved papers will appear here.</string>
     <string name="placeholder_downloads">Downloaded PDFs will appear here.</string>
 
+    <string name="tab_bookmarks">Bookmarks</string>
+    <string name="tab_collections">Collections</string>
+
+    <string name="new_collection">New collection</string>
+    <string name="rename_collection">Rename collection</string>
+    <string name="collection_name">Collection name</string>
+    <string name="collection_options">Collection options</string>
+    <string name="collections_empty">No collections yet. Tap + to create one.</string>
+    <string name="collections_error">Could not load your collections.</string>
+    <string name="delete_collection_title">Delete \"%1$s\"?</string>
+    <string name="delete_collection_message">The papers stay in your library.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+
+    <plurals name="paper_count">
+        <item quantity="one">%d paper</item>
+        <item quantity="other">%d papers</item>
+    </plurals>
+
     <!-- Paper list (#4) -->
     <string name="paper_authors_et_al">%1$s et al.</string>
     <string name="paper_bookmarked">Bookmarked</string>
@@ -32,4 +53,14 @@
     <string name="detail_share">Share</string>
     <string name="detail_share_text">%1$s\n%2$s</string>
     <string name="detail_no_app">No app can open this link.</string>
+
+    <!-- Bookmarking, read state and collections on paper rows (#3) -->
+    <string name="paper_options">Paper options</string>
+    <string name="add_to_collection">Add to collection</string>
+    <string name="bookmark_added">Bookmarked</string>
+    <string name="bookmark_removed">Bookmark removed</string>
+    <string name="undo">Undo</string>
+    <string name="no_collections_yet">Create a collection in Library first.</string>
+    <string name="collection_papers_empty">No papers in this collection yet.</string>
+    <string name="library_error">Could not load your papers.</string>
 </resources>

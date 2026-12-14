@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
+import com.example.paper_tracker_project_487.util.SoundPlayer
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
@@ -18,6 +19,7 @@ class PaperDetailViewModel(
 ) : AndroidViewModel(application) {
 
     private val repository = PaperRepository(application)
+    private val soundPlayer = SoundPlayer(application)
     private val arxivId: String =
         savedStateHandle.get<String>(PaperDetailActivity.EXTRA_ARXIV_ID).orEmpty()
 
@@ -27,10 +29,15 @@ class PaperDetailViewModel(
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     fun setBookmarked(isBookmarked: Boolean) {
+        if (isBookmarked) soundPlayer.playBookmarkAdded() else soundPlayer.playBookmarkRemoved()
         viewModelScope.launch { repository.setBookmarked(arxivId, isBookmarked) }
     }
 
     fun setRead(isRead: Boolean) {
         viewModelScope.launch { repository.setRead(arxivId, isRead) }
+    }
+
+    override fun onCleared() {
+        soundPlayer.release()
     }
 }

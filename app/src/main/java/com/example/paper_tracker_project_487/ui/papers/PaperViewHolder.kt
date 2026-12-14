@@ -1,5 +1,6 @@
 package com.example.paper_tracker_project_487.ui.papers
 
+import android.graphics.Typeface
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.R
@@ -17,6 +18,9 @@ class PaperViewHolder(
     fun bind(paper: PaperEntity) {
         val context = binding.root.context
         binding.tvTitle.text = paper.title
+        // Unread papers have a bold title
+        val style = if (paper.isRead) Typeface.NORMAL else Typeface.BOLD
+        binding.tvTitle.typeface = Typeface.create(Typeface.DEFAULT, style)
         binding.tvAuthors.text = PaperFormatter.shortAuthors(context, paper.authors)
         binding.tvDate.text = PaperFormatter.date(paper.publishedDate)
         binding.chipCategory.text = paper.primaryCategory
@@ -30,5 +34,6 @@ class PaperViewHolder(
         binding.tvRead.isVisible = paper.isRead
 
         binding.root.setOnClickListener { listener.onPaperClick(paper) }
+        binding.btnOptions.setOnClickListener { listener.onPaperOptionsClick(it, paper) }
     }
 }

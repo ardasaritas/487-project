@@ -1,6 +1,7 @@
 package com.example.paper_tracker_project_487.ui.papers
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -15,6 +16,7 @@ class PaperAdapter(
 
     interface PaperClickListener {
         fun onPaperClick(paper: PaperEntity)
+        fun onPaperOptionsClick(anchor: View, paper: PaperEntity)
     }
 
     // Called only when a new row view is needed

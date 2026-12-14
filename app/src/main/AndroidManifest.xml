@@ -25,6 +25,9 @@
             android:name=".ui.details.PaperDetailActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.library.CollectionActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
