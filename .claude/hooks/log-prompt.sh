@@ -11,16 +11,22 @@ mkdir -p "$dir"
 
 if command -v jq >/dev/null 2>&1; then
   prompt=$(printf '%s' "$input" | jq -r '.prompt // empty')
-elif command -v python3 >/dev/null 2>&1; then
-  prompt=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("prompt",""))')
 else
-  exit 0
+  # On Windows, "python3" can be a Microsoft Store stub that exists but fails, so run each candidate.
+  py=""
+  for candidate in python3 python "py -3"; do
+    if $candidate -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then py=$candidate; break; fi
+  done
+  [ -z "$py" ] && exit 0
+  # Read and write raw bytes as UTF-8: Windows Python otherwise uses the system code page.
+  prompt=$(printf '%s' "$input" | $py -c 'import json,sys; sys.stdout.buffer.write(json.loads(sys.stdin.buffer.read().decode("utf-8")).get("prompt","").encode("utf-8"))')
 fi
 [ -z "$prompt" ] && exit 0
 
 if [ ! -f "$file" ]; then
   if [ -f "$dir/TEMPLATE.md" ]; then
-    sed -e "s/<number>/${num:-general}/g" -e "s/<short-name>/${branch#issue-$num-}/g" "$dir/TEMPLATE.md" > "$file"
+    # "|" as the delimiter: branch names such as claude/xyz contain "/".
+    sed -e "s/<number>/${num:-general}/g" -e "s|<short-name>|${branch#issue-$num-}|g" "$dir/TEMPLATE.md" > "$file"
   else
     printf '# %s\n\n## AI prompts\n\n## What I must be able to explain in the demo\n' "$name" > "$file"
   fi
