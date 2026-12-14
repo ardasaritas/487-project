@@ -136,7 +136,7 @@ Work is split into stages, and each issue belongs to one stage and one owner:
 1. **Read the issue first.** Each issue's Technical approach, Acceptance criteria and Blocked by / Blocks sections are the spec. Stay within its scope. Respect "Out of scope".
 2. **One branch per issue:** `issue-<number>-<short-name>`, e.g. `issue-5-retrofit`.
 3. **Small commits** with clear messages. Never commit `build/`, `.gradle/`, `.idea/` or `local.properties` (see `.gitignore`).
-4. **One PR per issue** into `main`, with `Closes #<number>` in the description. Don't push directly to `main`.
+4. **One PR per issue** into `main`, with `Closes #<number>` in the description. Don't push directly to `main`. Before any push, show the match report and get the user's permission (see below).
 5. **Don't change another stage's code** without saying so in the PR. If a contract another issue relies on changes (an entity field, a DAO method, the JSON schema), update that issue too.
 6. **Tick the acceptance criteria and the Definition of done** in the issue before merging. The PR must include `docs/ai-log/issue-<number>.md` with no `_pending_` results.
 7. New issues use the **Feature / task** template (`.github/ISSUE_TEMPLATE/`), with `stage-*`, `FR-*` / `NFR-*` and `rubric:*` labels.
@@ -161,7 +161,7 @@ For **every** prompt you receive, do the following:
 
 1. **Log the prompt.**
    - **Claude Code:** the `UserPromptSubmit` hook (`.claude/hooks/log-prompt.sh`) has already appended it. Don't add it again.
-   - **Every other agent** (Copilot, Cursor, Codex, Gemini …): before doing anything else, create the file from `TEMPLATE.md` if it's missing. Then append a block to the end of the `## AI prompts` section, before `## What I must be able to explain in the demo`:
+   - **Every other agent** (Copilot, Cursor, Codex, Gemini …): before doing anything else, create the file from `TEMPLATE.md` if it's missing. Then append a block to the end of the `## AI prompts` section, before `## Match report`:
      ```markdown
      ### Prompt <n>
 
@@ -182,6 +182,26 @@ For **every** prompt you receive, do the following:
 4. **Commit the log** with the code change, in the same commit or PR.
 
 Before the PR is opened, there must be no `_pending_` result left, and the demo notes must cover everything the issue added. The PR description links the log file. The issue's **AI prompts used** and **demo** sections just point to it.
+
+## Before every push: match report and permission (mandatory)
+
+After implementing a feature, and **before any `git push` or PR**, ALWAYS stop and show the user a **match report**, then ask for permission. Never push, open a PR or merge without an explicit "yes" from the user in this session. A yes covers only that one push.
+
+The match report contains:
+
+1. **Lecture / lab match.** For each main part of the change, name the course example it follows from the `course_materials` folder in `.agent-local.md` (file or lab name), and say what matches (structure, APIs, naming) and what differs and why. If `course_materials` is `none` or nothing relevant exists, say so.
+2. **Requirements match**, as a table:
+
+   | Requirement | How this change satisfies it | Where (file) |
+   |---|---|---|
+   | e.g. FR-05, rubric "Gesture [3]" | Swipe right bookmarks via `ItemTouchHelper` | `ui/common/SwipeToBookmarkCallback.kt` |
+
+   Cover the issue's FR / NFR IDs, rubric items and acceptance criteria. Mark any that are **not** met yet.
+3. **Graded-constraint check:** no `findViewById`, code in sub-packages, nothing blocking the main thread, no banned "external library", no hard-coded strings.
+4. **Build and test status:** the result of `./gradlew assembleDebug` and what was tested on an emulator. Don't claim tests you didn't run.
+5. **The question:** "Do you want me to push this (branch `issue-<n>-…`) and open the PR?"
+
+Also save the report under a `## Match report` heading in `docs/ai-log/issue-<number>.md` (replace the previous one, keep only the latest), so it's committed with the PR and available for the demo. If the user asks for changes, make them, then show an updated report and ask again.
 
 ## Style
 

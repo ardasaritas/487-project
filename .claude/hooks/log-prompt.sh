@@ -33,8 +33,9 @@ stamp=$(date '+%Y-%m-%d %H:%M')
 quoted=$(printf '%s\n' "$prompt" | sed 's/^/> /')
 block=$(printf '### Prompt %s\n\n- **Tool:** Claude Code\n- **By:** %s\n- **Time:** %s\n\n%s\n\n**Result:** _pending_\n' "$n" "$author" "$stamp" "$quoted")
 
-# Insert before the demo section so prompts stay in their own section.
-marker='## What I must be able to explain in the demo'
+# Insert before the next section so prompts stay in their own section.
+marker='## Match report'
+grep -qF "$marker" "$file" || marker='## What I must be able to explain in the demo'
 if grep -qF "$marker" "$file"; then
   tmp=$(mktemp)
   BLOCK="$block" awk -v m="$marker" 'index($0,m)==1 && !done {print ENVIRON["BLOCK"]; print ""; done=1} {print}' "$file" > "$tmp" && mv "$tmp" "$file"
