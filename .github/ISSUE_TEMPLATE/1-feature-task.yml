@@ -1,0 +1,274 @@
+name: Feature / task
+description: One unit of work on Research Paper Tracker, mapped to the proposal's FR/NFR IDs and the CTIS487 rubric.
+title: "[Stage X] FR-0X: <short title>"
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Research Paper Tracker task
+        Fill in every section. This issue is also your **demo prep sheet**: the instructor questions every member about the parts they built, and AI prompts must be shown in the presentation.
+
+        **Deadline:** 20.12.2026, 23:00 (Moodle closes, 20 point penalty if late).
+        **Stages:** 1 = Mon–Tue (foundation), 2 = Wed–Thu (data), 3 = Fri–Sat (features and quality), Sun = everyone (Play Store steps, rehearsal, submission).
+
+        After submitting, add the matching `stage-*`, `FR-*` / `NFR-*` and `rubric:*` labels and assign the owner.
+
+  # ---------------------------------------------------------------- Planning
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      description: Which stage this work belongs to.
+      options:
+        - "Stage 1: foundation (Mon–Tue)"
+        - "Stage 2: data (Wed–Thu)"
+        - "Stage 3: features and quality (Fri–Sat)"
+        - "Everyone (Sun): Play Store, rehearsal, submission"
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Team member responsible for this issue (also set them as the assignee).
+      placeholder: "e.g. Arda Sarıtaş / Işık Dönger / Başak Uran"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: requirements
+    attributes:
+      label: Requirements covered (FR / NFR)
+      description: Requirement IDs from the project proposal (section 4). Select all that apply.
+      multiple: true
+      options:
+        - "FR-01: Paper retrieval (arXiv metadata via API)"
+        - "FR-02: Search and filtering (keyword, category, date)"
+        - "FR-03: Classification by research area"
+        - "FR-04: Paper details (arXiv page / PDF link)"
+        - "FR-05: Personal library (bookmarks, collections, read/unread)"
+        - "FR-06: Background synchronization (WorkManager)"
+        - "FR-07: Offline paper reading (download / open / delete PDFs)"
+        - "FR-08: Display preferences (list / grid)"
+        - "NFR-01: Usability (Material Design, consistent UI)"
+        - "NFR-02: Compatibility (screen sizes and resolutions)"
+        - "NFR-03: Data persistence (survives app restarts)"
+        - "NFR-04: Performance (network off the main thread)"
+        - "NFR-05: Reliability (network failures, cached data)"
+        - "NFR-06: Maintainability (modular architecture, packages)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rubric
+    attributes:
+      label: Rubric requirements covered
+      description: Graded CTIS487 requirements this issue delivers (points in brackets). Select all that apply.
+      multiple: true
+      options:
+        - "Custom app icon [5]"
+        - "Professional UI [10]"
+        - "Material Design in 2+ views [2]"
+        - "Gesture [3]"
+        - "View Binding [4]"
+        - "RecyclerView with two layouts [15]"
+        - "Room database [15]"
+        - "Retrofit parsing JSON [15]"
+        - "Worker service (background) [5]"
+        - "Sound file [5]"
+        - "Extra package (sub package) [3]"
+        - "External library, not Volley/Picasso/Glide/Retrofit/Gson [5]"
+        - "Multi-resolution images [required]"
+        - "Testing report (AWS Device Farm or other) [5]"
+        - "Google Play Store upload steps [5]"
+        - "No rubric item (supporting work)"
+    validations:
+      required: true
+
+  # ---------------------------------------------------------------- What
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What this issue delivers and why. Keep it to what a teammate needs to understand the scope.
+      placeholder: |
+        Add a Room database that stores papers, bookmarks, collections and read status so the personal library survives restarts.
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User story
+      description: One or more stories in the "As a … I want … so that …" form.
+      placeholder: |
+        As a researcher, I want to bookmark a paper so that I can find it again later without searching.
+        As a researcher, I want to mark a paper as read so that I can track my progress.
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does NOT do (and which issue covers it instead).
+      placeholder: |
+        - Downloading PDFs (see the FR-07 issue)
+        - Network sync (see the FR-06 issue)
+    validations:
+      required: false
+
+  # ---------------------------------------------------------------- How
+  - type: textarea
+    id: technical-approach
+    attributes:
+      label: Technical approach
+      description: |
+        How you will build it: the Android components and libraries, data flow, threading (coroutines / Dispatchers.IO), and any key decisions.
+      placeholder: |
+        - Room entities: PaperEntity, CollectionEntity, PaperCollectionCrossRef
+        - DAO methods return Flow<List<…>>; writes are suspend functions called from viewModelScope
+        - Repository wraps the DAO so the UI never touches Room directly
+        - Database built once as a singleton in AppDatabase.getInstance(context)
+    validations:
+      required: true
+
+  - type: textarea
+    id: files-touched
+    attributes:
+      label: Packages, classes and resources touched
+      description: |
+        List the packages (root is `com.example.paper_tracker_project_487`), classes, layouts and resources you will add or change. This keeps stages from colliding and documents the "extra package" requirement.
+      placeholder: |
+        New
+        - data/local/AppDatabase.kt
+        - data/local/dao/PaperDao.kt
+        - data/local/entity/PaperEntity.kt
+        - res/layout/item_paper_list.xml
+        Changed
+        - app/build.gradle.kts (room, ksp)
+        - MainActivity.kt
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies-added
+    attributes:
+      label: Libraries / Gradle dependencies added
+      description: Any new dependency (with version) added to `libs.versions.toml` / `build.gradle.kts`. Write "None" if none.
+      placeholder: |
+        - androidx.room:room-runtime / room-ktx 2.x
+        - com.google.devtools.ksp
+    validations:
+      required: false
+
+  - type: textarea
+    id: blocked-by
+    attributes:
+      label: Blocked by
+      description: Issues that must be merged before this one can start or finish. Use `#number` links. Write "None" if independent.
+      placeholder: |
+        - #1 Project setup, View Binding, Room database
+    validations:
+      required: true
+
+  - type: textarea
+    id: blocks
+    attributes:
+      label: Blocks
+      description: Issues waiting on this one. Hand them off clearly (what they can rely on, e.g. a DAO method or a field name).
+      placeholder: |
+        - #4 Retrofit caching into Room (needs PaperDao.upsertAll)
+        - #8 Search (needs PaperEntity.category and publishedDate)
+    validations:
+      required: true
+
+  # ---------------------------------------------------------------- Done?
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Concrete, checkable outcomes. Each line should be testable by a teammate. Tick them off as you go.
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+        - [ ] Works in portrait and landscape and on a small and a large screen emulator
+        - [ ] No network or database work on the main thread
+    validations:
+      required: true
+
+  - type: textarea
+    id: test-demo
+    attributes:
+      label: How to test / demo
+      description: Step-by-step so any teammate (or the instructor) can reproduce it. Include sample data and devices used.
+      placeholder: |
+        1. Fresh install on Pixel 7 emulator (API 34)
+        2. Open the Discover tab, swipe a paper right
+        3. Expected: bookmark sound plays, snackbar "Bookmarked" with Undo
+        4. Kill the app and reopen; the paper is still in Library > Bookmarks
+    validations:
+      required: true
+
+  - type: textarea
+    id: ai-prompts
+    attributes:
+      label: AI prompts used
+      description: |
+        **Required by the course:** every AI prompt must be shown in the presentation. Paste each prompt (or link to a shared chat / log), the tool used, and what you kept or changed. Example: Claude, "Create a Room entity for an arXiv paper with id, title, authors…", used for PaperEntity.kt, changed LiveData to Flow.
+      value: |
+        | # | Tool | Prompt (full text or link) | Used for (file) | What I changed |
+        |---|------|----------------------------|-----------------|----------------|
+        | 1 |      |                            |                 |                |
+    validations:
+      required: true
+
+  - type: textarea
+    id: explain-in-demo
+    attributes:
+      label: What I must be able to explain in the demo
+      description: |
+        The instructor questions **every** member about **any** part of the project and may ask for a live change. List the concepts, code paths and likely questions for this issue, and a small live change you could make on request.
+      placeholder: |
+        - Why Room needs a DAO and how @Query is checked at compile time
+        - Why DAO calls are suspend / run on Dispatchers.IO
+        - Where the database instance is created and why it is a singleton
+        - Likely live change: add a "notes" column to PaperEntity (requires a migration or version bump)
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / recordings
+      description: Drag in screenshots or a short screen recording once it works (useful for the report and the Play Store listing).
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / open questions
+      description: Anything teammates in later stages should know, risks, or questions for the instructor.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: definition-of-done
+    attributes:
+      label: Definition of done
+      description: Tick every box before closing the issue or merging the PR.
+      options:
+        - label: All acceptance criteria above are ticked
+        - label: Code is on a branch and merged into `main` through a PR that links this issue (`Closes #…`)
+        - label: Project builds with no errors (`./gradlew assembleDebug`) and no new warnings I can't explain
+        - label: Tested on at least one emulator or real device, following "How to test / demo"
+        - label: Uses View Binding (no `findViewById`) and keeps code in the right package (ui / data / network / worker …)
+        - label: Strings, colors and dimensions are in resources (no hard-coded UI text); images have multi-resolution assets or vectors
+        - label: Network and database work runs off the main thread; errors, empty and loading states are handled
+        - label: AI prompts are recorded above
+        - label: I can explain every line I added and make a small change to it live
+        - label: Teammates whose issues this blocks have been told it is ready
