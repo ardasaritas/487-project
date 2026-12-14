@@ -28,6 +28,26 @@ This prompt was written by another Claude Code session that handed the task over
 
 **Result:** Added `PaperAdapter`/`PaperViewHolder`, `PapersViewModel`, the Discover list, `PaperDetailActivity` with arXiv / PDF / bookmark / read / share buttons, and a new adaptive app icon with WebP fallbacks. Build, tests and emulator checks passed. Owner should review the code and the notes below before pushing.
 
+### Prompt 2
+
+- **Tool:** Claude Code (Claude Sonnet 5.5)
+- **By:** Işık Dönger
+- **Time:** 2026-12-14 (added by the agent: the hook logs nothing on this machine)
+
+> What is arXiv
+
+**Result:** No files changed. Explained what arXiv is, its paper IDs and categories, and how the app uses them.
+
+### Prompt 3
+
+- **Tool:** Claude Code (Claude Sonnet 5.5)
+- **By:** Işık Dönger
+- **Time:** 2026-12-14 (added by the agent: the hook logs nothing on this machine)
+
+> Change the app name then push and create the pr.
+
+**Result:** Changed `app_name` in `strings.xml` to "Research Paper Tracker", rebuilt, then pushed `issue-4-paper-list` and opened the PR. Owner should review the PR and tick the issue checklists before merging.
+
 ## Match report
 
 **1. Lecture / lab match**
@@ -53,6 +73,7 @@ This prompt was written by another Claude Code session that handed the task over
 | Custom adaptive icon, round / squircle / themed | background, foreground and monochrome vectors | `drawable/ic_launcher_*.xml`, `mipmap-anydpi/` |
 | `mipmap-mdpi` … `xxxhdpi` contain the new icon | 48 to 192 px WebP, square and round | `mipmap-*/` |
 | Two or more Material components | `MaterialCardView`, `Chip`, `MaterialToolbar`, `MaterialButton`, progress indicator | layouts |
+| Recognisable name on the home screen | app name is "Research Paper Tracker" (the launcher shortens it under the icon) | `values/strings.xml` |
 | Portrait, landscape, small and large screens | scrolling details, wider margins from `sw600dp` | `values-sw600dp/dimens.xml` |
 | No database work on the main thread (NFR-04) | `Flow` reads, `suspend` writes | ViewModels |
 
