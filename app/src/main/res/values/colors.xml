@@ -16,4 +16,11 @@
     <color name="surface_variant">#E3E1EC</color>
     <color name="on_surface_variant">#46464F</color>
     <color name="surface_container">#EFEDF5</color>
+
+    <!-- App icon (#4), the same in light and dark mode -->
+    <color name="ic_launcher_background_color">#3949AB</color>
+    <color name="ic_launcher_paper">#FFFFFF</color>
+    <color name="ic_launcher_fold">#BAC3FF</color>
+    <color name="ic_launcher_accent">#82D5C8</color>
+    <color name="ic_launcher_lens">#DEE0FF</color>
 </resources>
