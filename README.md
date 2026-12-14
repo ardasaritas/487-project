@@ -25,21 +25,21 @@ The application retrieves research papers from **arXiv** and categorizes them by
 
 ## Features
 
-### 🔎 Paper discovery and classification
+### Paper discovery and classification
 - Retrieve academic papers and their metadata from arXiv through an API
 - Categorize papers by research field
 - Search papers by keywords or titles
 - Filter papers by category and publication date
 - Browse papers and read their PDFs
 
-### 📄 Paper details and personal library
+### Paper details and personal library
 - View paper details: title, authors, abstract, publication date and PDF link
 - Bookmark papers and remove bookmarks, stored locally
 - Mark papers as read or unread
 - Organize saved papers into personal collections
 - Download papers for offline access
 
-### ✨ Additional features
+### Additional features
 - Swipe gestures for paper management
 - Periodic background synchronization of paper metadata
 - Sound feedback for selected user actions
@@ -133,7 +133,6 @@ Or open the folder in Android Studio, let Gradle sync, and press **Run ▶**.
 | **Işık Dönger** | Stage 1: foundation | Project setup, View Binding, Room database, personal library (swipe and sound), paper list and details, app icon |
 | **Arda Sarıtaş** | Stage 2: data | Retrofit and JSON, research-area classification, WorkManager sync, list / grid views |
 | **Başak Uran** | Stage 3: features and quality | Search and filters, offline PDF reading, reliability, UI polish and device testing report |
-| **Everyone** | Final | Google Play Store steps, demo rehearsal, submission |
 
 ### AI usage log
 
