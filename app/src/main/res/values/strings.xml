@@ -38,6 +38,10 @@
     <string name="refresh_failed">Could not load new papers. Showing saved papers.</string>
     <string name="retry">Retry</string>
 
+    <!-- List / grid toggle (#8) -->
+    <string name="view_mode_show_grid">Show as grid</string>
+    <string name="view_mode_show_list">Show as list</string>
+
     <!-- Background sync (#7) -->
     <string name="last_updated">Last updated %1$s</string>
     <string name="last_updated_just_now">just now</string>

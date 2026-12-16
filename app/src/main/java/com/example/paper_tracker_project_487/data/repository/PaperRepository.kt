@@ -9,6 +9,8 @@ import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
+import com.example.paper_tracker_project_487.data.model.ViewMode
+import com.example.paper_tracker_project_487.data.prefs.DisplayPreferences
 import com.example.paper_tracker_project_487.data.prefs.SyncPreferences
 import com.example.paper_tracker_project_487.data.remote.ApiConstants
 import com.example.paper_tracker_project_487.data.remote.RetrofitClient
@@ -28,6 +30,7 @@ class PaperRepository(context: Context) {
     private val collectionDao = database.collectionDao()
     private val api = RetrofitClient.api
     private val syncPreferences = SyncPreferences(appContext)
+    private val displayPreferences = DisplayPreferences(appContext)
 
     // Papers
     fun observeAll(): Flow<List<PaperEntity>> = paperDao.observeAll()
@@ -85,6 +88,13 @@ class PaperRepository(context: Context) {
 
     suspend fun removeFromCollection(arxivId: String, collectionId: Long) =
         collectionDao.removePaper(arxivId, collectionId)
+
+    // List or grid (FR-08), saved in SharedPreferences
+    fun getViewMode(): ViewMode = displayPreferences.getViewMode()
+
+    fun observeViewMode(): Flow<ViewMode> = displayPreferences.observeViewMode()
+
+    fun setViewMode(mode: ViewMode) = displayPreferences.setViewMode(mode)
 
     // When the last successful refresh happened (null = never). Shown as "Last updated" on Discover.
     fun observeLastSyncedAt(): Flow<Long?> = syncPreferences.observeLastSyncedAt()

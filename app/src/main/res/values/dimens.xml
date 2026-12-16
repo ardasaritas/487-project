@@ -13,4 +13,8 @@
     <dimen name="paper_item_gap">8dp</dimen>
     <dimen name="paper_text_gap">4dp</dimen>
     <dimen name="paper_bookmark_icon">24dp</dimen>
+
+    <!-- Paper grid (#8). Half the gap on each side of a card gives a full gap between cards. -->
+    <dimen name="paper_grid_gap_half">4dp</dimen>
+    <dimen name="paper_grid_padding">12dp</dimen>
 </resources>

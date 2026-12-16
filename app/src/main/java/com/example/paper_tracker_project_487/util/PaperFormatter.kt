@@ -32,6 +32,12 @@ object PaperFormatter {
         return context.getString(R.string.last_updated, ago)
     }
 
+    // "A et al." for the small grid card, or just "A" when there is one author
+    fun firstAuthor(context: Context, authors: List<String>): String {
+        val first = authors.firstOrNull().orEmpty()
+        return if (authors.size > 1) context.getString(R.string.paper_authors_et_al, first) else first
+    }
+
     // "A, B, C et al." when there are more authors than fit in a row
     fun shortAuthors(context: Context, authors: List<String>): String {
         val names = authors.take(MAX_LIST_AUTHORS).joinToString(", ")

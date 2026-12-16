@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One paper as a card in the grid (#8). The list row is item_paper_list.xml. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="?attr/materialCardViewOutlinedStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/paper_grid_gap_half"
+    android:layout_marginTop="@dimen/paper_item_gap"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Colored strip with the research area, e.g. "Computer Vision" -->
+        <TextView
+            android:id="@+id/tvArea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSecondaryContainer"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/paper_grid_padding"
+            android:paddingVertical="@dimen/paper_text_gap"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            tools:text="Computation and Language" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/paper_grid_padding"
+            android:paddingTop="@dimen/paper_grid_padding">
+
+            <!-- minLines and maxLines 3: every card has the same title height, so a row lines up -->
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:minLines="3"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                tools:text="Attention Is All You Need" />
+
+            <TextView
+                android:id="@+id/tvFirstAuthor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/paper_text_gap"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Ashish Vaswani et al." />
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Jun 12, 2017" />
+        </LinearLayout>
+
+        <!-- Bottom row: bookmark state, "Read" label and the ⋮ options button.
+             No end padding: the 48dp button already leaves space at the edge. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/paper_grid_padding"
+            tools:ignore="RtlSymmetry">
+
+            <ImageView
+                android:id="@+id/imgBookmark"
+                android:layout_width="@dimen/paper_bookmark_icon"
+                android:layout_height="@dimen/paper_bookmark_icon"
+                android:contentDescription="@string/paper_not_bookmarked"
+                app:tint="?attr/colorPrimary"
+                tools:src="@drawable/ic_bookmark_outline" />
+
+            <TextView
+                android:id="@+id/tvRead"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/paper_item_gap"
+                android:layout_weight="1"
+                android:text="@string/paper_read"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorSecondary"
+                android:visibility="invisible"
+                tools:visibility="visible" />
+
+            <ImageButton
+                android:id="@+id/btnOptions"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/paper_options"
+                app:srcCompat="@drawable/ic_more"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
