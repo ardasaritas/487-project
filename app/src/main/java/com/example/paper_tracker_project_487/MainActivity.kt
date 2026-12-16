@@ -2,14 +2,12 @@ package com.example.paper_tracker_project_487
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import com.example.paper_tracker_project_487.databinding.ActivityMainBinding
-import com.example.paper_tracker_project_487.ui.MainViewModel
 import com.example.paper_tracker_project_487.ui.downloads.DownloadsFragment
 import com.example.paper_tracker_project_487.ui.library.LibraryFragment
 import com.example.paper_tracker_project_487.ui.papers.DiscoverFragment
@@ -17,8 +15,6 @@ import com.example.paper_tracker_project_487.ui.papers.DiscoverFragment
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
-
-    private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,9 +30,6 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
-
-        // Inserts the sample papers on first launch
-        viewModel.seedSamplePapers()
 
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             binding.toolbar.title = item.title

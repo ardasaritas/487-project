@@ -7,13 +7,13 @@ import com.example.paper_tracker_project_487.data.local.entity.CollectionWithPap
 import com.example.paper_tracker_project_487.data.local.entity.PaperCollectionCrossRef
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
+import com.example.paper_tracker_project_487.data.remote.ApiConstants
+import com.example.paper_tracker_project_487.data.remote.RetrofitClient
+import com.example.paper_tracker_project_487.data.remote.dto.toMetadata
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 // The only class the UI talks to. It hides where the data comes from.
 class PaperRepository(context: Context) {
@@ -22,6 +22,7 @@ class PaperRepository(context: Context) {
     private val database = AppDatabase.getInstance(appContext)
     private val paperDao = database.paperDao()
     private val collectionDao = database.collectionDao()
+    private val api = RetrofitClient.api
 
     // Papers
     fun observeAll(): Flow<List<PaperEntity>> = paperDao.observeAll()
@@ -62,39 +63,23 @@ class PaperRepository(context: Context) {
     suspend fun removeFromCollection(arxivId: String, collectionId: Long) =
         collectionDao.removePaper(arxivId, collectionId)
 
-    // Sample data so the screens have something to show before Retrofit exists (#5)
-    suspend fun seedIfEmpty() = withContext(Dispatchers.IO) {
-        if (paperDao.count() == 0) {
-            val json = appContext.assets.open(SAMPLE_FILE).bufferedReader().use { it.readText() }
-            paperDao.upsertAll(parseSamples(json))
+    // Downloads the paper list with Retrofit and saves it into Room.
+    // The screens observe Room, so they update by themselves when the rows change.
+    // Returns how many papers were saved, or the error (for example no internet).
+    suspend fun refresh(): Result<Int> = withContext(Dispatchers.IO) {
+        try {
+            val response = api.getPapers(ApiConstants.PAPERS_BIN_ID)
+            // mapNotNull skips papers that have no id or title
+            val papers = response.papers.orEmpty().mapNotNull { it.toMetadata() }
+            // Writes only the metadata columns, so bookmarks, read state and PDFs stay
+            paperDao.upsertAll(papers)
+            Result.success(papers.size)
+        } catch (e: CancellationException) {
+            throw e   // the screen was closed: let the coroutine stop normally
+        } catch (e: Exception) {
+            // IOException: no internet or timeout. HttpException: the server answered 4xx/5xx.
+            // JsonParseException: the file is not in our format. The cached papers stay as they are.
+            Result.failure(e)
         }
-    }
-
-    private fun parseSamples(json: String): List<PaperMetadata> {
-        val array = JSONArray(json)
-        return List(array.length()) { i -> toMetadata(array.getJSONObject(i)) }
-    }
-
-    private fun toMetadata(item: JSONObject): PaperMetadata {
-        val id = item.getString("arxivId")
-        val categories = item.getJSONArray("categories").toStringList()
-        val date = LocalDate.parse(item.getString("published"))
-        return PaperMetadata(
-            arxivId = id,
-            title = item.getString("title"),
-            authors = item.getJSONArray("authors").toStringList(),
-            abstract = item.getString("abstract"),
-            publishedDate = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            primaryCategory = categories.first(),   // the first one is the primary category
-            categories = categories,
-            pdfUrl = "https://arxiv.org/pdf/$id",
-            absUrl = "https://arxiv.org/abs/$id"
-        )
-    }
-
-    private fun JSONArray.toStringList(): List<String> = List(length()) { getString(it) }
-
-    private companion object {
-        const val SAMPLE_FILE = "sample_papers.json"
     }
 }

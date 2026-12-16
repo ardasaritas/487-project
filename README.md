@@ -126,6 +126,29 @@ cd 487-project
 
 Or open the folder in Android Studio, let Gradle sync, and press **Run ▶**.
 
+## Paper data (jsonbin.io)
+
+The app does not call the arXiv API. Paper metadata is a JSON file hosted as a **public bin on jsonbin.io**, which the app downloads with Retrofit (`data/remote/`).
+
+- **Bin ID:** `REPLACE_WITH_BIN_ID` (set in `app/src/main/java/.../data/remote/ApiConstants.kt`)
+- **Request:** `GET https://api.jsonbin.io/v3/b/<binId>/latest` with header `X-Bin-Meta: false`
+
+To regenerate the data:
+
+```bash
+python3 tools/arxiv_to_json.py                       # writes tools/papers.json (standard library only)
+python3 tools/arxiv_to_json.py --per-category 12     # more papers per category
+```
+
+The script asks the arXiv API for the newest papers in several categories (one request every 3 seconds), converts the Atom XML to the format below, and removes duplicates. Upload `tools/papers.json` to jsonbin (Create Bin, set it to **public**) and put the bin ID above.
+
+```json
+{ "updatedAt": "2026-12-16T10:00:00Z",
+  "papers": [ { "id": "2412.01234", "title": "…", "authors": ["A. Author"], "abstract": "…",
+                "published": "2026-12-10", "primaryCategory": "cs.LG", "categories": ["cs.LG", "stat.ML"],
+                "pdfUrl": "https://arxiv.org/pdf/2412.01234", "absUrl": "https://arxiv.org/abs/2412.01234" } ] }
+```
+
 ## Team
 
 | Member | Stage | Responsibilities |
