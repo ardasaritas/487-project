@@ -30,8 +30,11 @@ DEFAULT_CATEGORIES = [
     "cs.AI", "cs.LG", "cs.CV", "cs.CL", "math.ST", "physics.optics", "q-bio.NC", "econ.EM",
 ]
 JSONBIN_FREE_LIMIT_BYTES = 100 * 1024   # check jsonbin's current plan limits before uploading
-MAX_ATTEMPTS = 4          # per category, when arXiv rate-limits us
-RETRY_WAIT_SECONDS = 15   # waits 15, 30, 45 s unless arXiv sends Retry-After
+# arXiv API terms: at most one request every 3 seconds, one connection at a time
+# (https://info.arxiv.org/help/api/tou.html). We stay above that.
+DELAY_SECONDS = 5          # pause between categories
+MAX_RETRIES = 5            # tries per category when arXiv is busy or rate-limits us
+FIRST_RETRY_WAIT = 10      # 10, 20, 40, 80 s unless arXiv sends Retry-After
 
 
 def clean(text):
@@ -46,6 +49,11 @@ def shorten(text, limit):
     return cut + "…"
 
 
+def retry_wait(attempt):
+    """Exponential backoff: the wait doubles after every failed try."""
+    return FIRST_RETRY_WAIT * 2 ** (attempt - 1)
+
+
 def fetch_category(category, count):
     query = urllib.parse.urlencode({
         "search_query": f"cat:{category}",
@@ -56,24 +64,26 @@ def fetch_category(category, count):
     })
     request = urllib.request.Request(f"{API_URL}?{query}",
                                      headers={"User-Agent": "ctis487-paper-tracker-script"})
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    for attempt in range(1, MAX_RETRIES + 1):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 return ET.fromstring(response.read())
         except urllib.error.HTTPError as error:
             # 429 = arXiv says "too many requests"; 503 = busy. Wait and try again.
-            if error.code not in (429, 503) or attempt == MAX_ATTEMPTS:
+            if error.code not in (429, 503) or attempt == MAX_RETRIES:
                 raise
             retry_after = error.headers.get("Retry-After", "")
-            wait = int(retry_after) if retry_after.isdigit() else RETRY_WAIT_SECONDS * attempt
-            print(f"{category}: arXiv answered {error.code}, retrying in {wait} s", file=sys.stderr)
+            wait = int(retry_after) if retry_after.isdigit() else retry_wait(attempt)
+            print(f"{category}: HTTP {error.code}, waiting {wait} s (try {attempt}/{MAX_RETRIES})",
+                  file=sys.stderr)
             time.sleep(wait)
         except (TimeoutError, urllib.error.URLError) as error:
             # arXiv was too slow to answer, or the connection dropped
-            if attempt == MAX_ATTEMPTS:
+            if attempt == MAX_RETRIES:
                 raise
-            wait = RETRY_WAIT_SECONDS * attempt
-            print(f"{category}: {error}, retrying in {wait} s", file=sys.stderr)
+            wait = retry_wait(attempt)
+            print(f"{category}: {error}, waiting {wait} s (try {attempt}/{MAX_RETRIES})",
+                  file=sys.stderr)
             time.sleep(wait)
 
 
@@ -108,7 +118,7 @@ def main():
     papers = {}
     for i, category in enumerate(args.categories):
         if i > 0:
-            time.sleep(3)   # arXiv API etiquette
+            time.sleep(DELAY_SECONDS)   # arXiv API terms: >= 3 s between requests
         feed = fetch_category(category, args.per_category)
         added = 0
         for entry in feed.findall(f"{ATOM}entry"):
