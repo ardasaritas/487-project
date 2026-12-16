@@ -7,12 +7,15 @@ import com.example.paper_tracker_project_487.data.local.entity.CollectionWithPap
 import com.example.paper_tracker_project_487.data.local.entity.PaperCollectionCrossRef
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
+import com.example.paper_tracker_project_487.data.model.ResearchArea
+import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.data.remote.ApiConstants
 import com.example.paper_tracker_project_487.data.remote.RetrofitClient
 import com.example.paper_tracker_project_487.data.remote.dto.toMetadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 // The only class the UI talks to. It hides where the data comes from.
@@ -26,6 +29,24 @@ class PaperRepository(context: Context) {
 
     // Papers
     fun observeAll(): Flow<List<PaperEntity>> = paperDao.observeAll()
+
+    fun observeByCategories(codes: List<String>): Flow<List<PaperEntity>> =
+        paperDao.observeByCategories(codes)
+
+    // Research areas with their paper counts, biggest first.
+    // Codes that map to the same area (only "Other" for now) are added together.
+    fun observeResearchAreas(): Flow<List<ResearchAreaCount>> =
+        paperDao.observeCategoryCounts().map { counts ->
+            counts.groupBy { ResearchArea.fromCode(it.primaryCategory) }
+                .map { (area, rows) ->
+                    ResearchAreaCount(
+                        area = area,
+                        codes = rows.map { it.primaryCategory },
+                        paperCount = rows.sumOf { it.paperCount }
+                    )
+                }
+                .sortedWith(compareByDescending<ResearchAreaCount> { it.paperCount }.thenBy { it.area.ordinal })
+        }
 
     fun observeBookmarked(): Flow<List<PaperEntity>> = paperDao.observeBookmarked()
 

@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
+import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.databinding.ActivityPaperDetailBinding
 import com.example.paper_tracker_project_487.databinding.ViewCategoryChipBinding
 import com.example.paper_tracker_project_487.util.PaperFormatter
@@ -64,6 +65,8 @@ class PaperDetailActivity : AppCompatActivity() {
         binding.tvDate.text = PaperFormatter.date(paper.publishedDate)
         binding.tvPdfLink.text = paper.pdfUrl
         binding.tvAbstract.text = paper.abstract
+        // Top-level field of the primary category, e.g. "Computer Science"
+        binding.tvField.setText(ResearchArea.fromCode(paper.primaryCategory).group.label)
         showCategories(paper.categories)
 
         binding.btnOpenArxiv.setOnClickListener { openUrl(paper.absUrl) }
@@ -85,13 +88,15 @@ class PaperDetailActivity : AppCompatActivity() {
         binding.btnRead.setOnClickListener { viewModel.setRead(!paper.isRead) }
     }
 
+    // Readable research areas instead of arXiv codes. distinct(): two unknown codes
+    // would both be "Other", and one "Other" chip is enough.
     private fun showCategories(categories: List<String>) {
         binding.chipGroupCategories.removeAllViews()
-        for (category in categories) {
+        for (area in categories.map { ResearchArea.fromCode(it) }.distinct()) {
             val chip = ViewCategoryChipBinding.inflate(
                 layoutInflater, binding.chipGroupCategories, false
             )
-            chip.root.text = category
+            chip.root.setText(area.label)
             binding.chipGroupCategories.addView(chip.root)
         }
     }

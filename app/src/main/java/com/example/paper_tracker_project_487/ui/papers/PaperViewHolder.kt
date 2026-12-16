@@ -5,6 +5,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
+import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.databinding.ItemPaperListBinding
 import com.example.paper_tracker_project_487.util.PaperFormatter
 
@@ -23,7 +24,8 @@ class PaperViewHolder(
         binding.tvTitle.typeface = Typeface.create(Typeface.DEFAULT, style)
         binding.tvAuthors.text = PaperFormatter.shortAuthors(context, paper.authors)
         binding.tvDate.text = PaperFormatter.date(paper.publishedDate)
-        binding.chipCategory.text = paper.primaryCategory
+        // Readable name instead of the arXiv code, e.g. "Computer Vision" for cs.CV
+        binding.chipCategory.setText(ResearchArea.fromCode(paper.primaryCategory).label)
 
         binding.imgBookmark.setImageResource(
             if (paper.isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline

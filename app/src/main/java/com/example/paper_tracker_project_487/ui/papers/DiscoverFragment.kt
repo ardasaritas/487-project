@@ -13,7 +13,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.R
+import com.example.paper_tracker_project_487.data.model.ResearchArea
+import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.databinding.FragmentDiscoverBinding
+import com.example.paper_tracker_project_487.databinding.ViewAreaFilterChipBinding
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
 import com.google.android.material.snackbar.Snackbar
@@ -64,6 +67,10 @@ class DiscoverFragment : Fragment() {
                         adapter.submitList(papers)
                     }
                 }
+                // Rebuild the chips when the areas or their counts change (e.g. after a refresh)
+                launch {
+                    viewModel.areas.collect { areas -> showAreaChips(binding, areas) }
+                }
                 launch {
                     viewModel.refreshFailed.collect {
                         Snackbar.make(binding.root, R.string.refresh_failed, Snackbar.LENGTH_LONG)
@@ -74,5 +81,41 @@ class DiscoverFragment : Fragment() {
             }
         }
         return binding.root
+    }
+
+    // One chip per research area, plus "All" first. A chip only tells the ViewModel what was
+    // tapped; the list then updates through the papers Flow.
+    private fun showAreaChips(binding: FragmentDiscoverBinding, areas: List<ResearchAreaCount>) {
+        // If the selected area has no papers any more (after a refresh), go back to "All"
+        val selected = viewModel.selectedArea.value
+        if (selected != null && areas.isNotEmpty() && areas.none { it.area == selected }) {
+            viewModel.selectArea(null)
+        }
+        val checked = viewModel.selectedArea.value
+
+        binding.chipGroupAreas.removeAllViews()
+        val total = areas.sumOf { it.paperCount }
+        addAreaChip(binding, getString(R.string.area_all), total, area = null, isChecked = checked == null)
+        for (item in areas) {
+            addAreaChip(
+                binding, getString(item.area.label), item.paperCount,
+                area = item.area, isChecked = item.area == checked
+            )
+        }
+    }
+
+    private fun addAreaChip(
+        binding: FragmentDiscoverBinding,
+        name: String,
+        count: Int,
+        area: ResearchArea?,
+        isChecked: Boolean
+    ) {
+        val chip = ViewAreaFilterChipBinding.inflate(layoutInflater, binding.chipGroupAreas, false).root
+        chip.text = getString(R.string.area_chip_label, name, count)
+        // Add first, then check: the ChipGroup then unchecks the others (singleSelection)
+        binding.chipGroupAreas.addView(chip)
+        chip.isChecked = isChecked
+        chip.setOnClickListener { viewModel.selectArea(area) }
     }
 }

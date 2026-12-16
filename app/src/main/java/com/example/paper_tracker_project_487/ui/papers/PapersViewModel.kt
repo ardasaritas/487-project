@@ -4,13 +4,19 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
+import com.example.paper_tracker_project_487.data.model.ResearchArea
+import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,10 +27,29 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
 
     private val repository = PaperRepository(application)
 
-    // All papers, newest first. null means Room has not answered yet (loading).
+    // Research areas with paper counts, for the chip row above the list
+    val areas: StateFlow<List<ResearchAreaCount>> = repository.observeResearchAreas()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // The selected chip. null means "All". The ViewModel survives a rotation,
+    // so the same chip is still selected afterwards.
+    private val _selectedArea = MutableStateFlow<ResearchArea?>(null)
+    val selectedArea: StateFlow<ResearchArea?> = _selectedArea.asStateFlow()
+
+    // Papers of the selected area, newest first. null means Room has not answered yet (loading).
+    // flatMapLatest: when the chip changes, stop the old Room query and start the new one.
     // WhileSubscribed keeps the query alive for 5 seconds, long enough for a rotation.
-    val papers: StateFlow<List<PaperEntity>?> = repository.observeAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val papers: StateFlow<List<PaperEntity>?> =
+        combine(_selectedArea, areas) { selected, areas ->
+            // The codes of the selected area, or null for "All"
+            areas.firstOrNull { it.area == selected }?.codes
+        }
+            .distinctUntilChanged()   // only restart the query when the codes really change
+            .flatMapLatest { codes ->
+                if (codes == null) repository.observeAll() else repository.observeByCategories(codes)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // true while a download is running: drives the pull-to-refresh spinner
     private val _isRefreshing = MutableStateFlow(false)
@@ -37,6 +62,11 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         refresh()   // load fresh papers when the app starts
+    }
+
+    // Called when a chip is tapped; null selects "All"
+    fun selectArea(area: ResearchArea?) {
+        _selectedArea.value = area
     }
 
     fun refresh() {

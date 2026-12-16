@@ -7,4 +7,4 @@
     android:clickable="false"
     android:focusable="false"
     app:ensureMinTouchTargetSize="false"
-    tools:text="cs.LG" />
+    tools:text="Machine Learning" />
