@@ -6,5 +6,5 @@ object ApiConstants {
     const val BASE_URL = "https://api.jsonbin.io/"
 
     // ID of our public bin. The bin is public, so no API key is shipped inside the APK.
-    const val PAPERS_BIN_ID = "REPLACE_WITH_BIN_ID"
+    const val PAPERS_BIN_ID = "6b2296011b791d55a1f81815"
 }

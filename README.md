@@ -130,7 +130,7 @@ Or open the folder in Android Studio, let Gradle sync, and press **Run ▶**.
 
 The app does not call the arXiv API. Paper metadata is a JSON file hosted as a **public bin on jsonbin.io**, which the app downloads with Retrofit (`data/remote/`).
 
-- **Bin ID:** `REPLACE_WITH_BIN_ID` (set in `app/src/main/java/.../data/remote/ApiConstants.kt`)
+- **Bin ID:** `6b2296011b791d55a1f81815` (set in `app/src/main/java/.../data/remote/ApiConstants.kt`)
 - **Request:** `GET https://api.jsonbin.io/v3/b/<binId>/latest` with header `X-Bin-Meta: false`
 
 To regenerate the data:
