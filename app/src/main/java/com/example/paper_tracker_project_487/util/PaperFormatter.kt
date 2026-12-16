@@ -1,6 +1,7 @@
 package com.example.paper_tracker_project_487.util
 
 import android.content.Context
+import android.text.format.DateUtils
 import com.example.paper_tracker_project_487.R
 import java.time.Instant
 import java.time.ZoneOffset
@@ -18,6 +19,18 @@ object PaperFormatter {
             .atZone(ZoneOffset.UTC)
             .toLocalDate()
             .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+    // "Last updated 2 hours ago", "Last updated just now" or "Not updated yet"
+    fun lastUpdated(context: Context, syncedAt: Long?, now: Long): String {
+        if (syncedAt == null) return context.getString(R.string.last_updated_never)
+        val ago = if (now - syncedAt < DateUtils.MINUTE_IN_MILLIS) {
+            context.getString(R.string.last_updated_just_now)
+        } else {
+            // Android's own "5 minutes ago" / "2 hours ago" / "Yesterday" text, in the phone's language
+            DateUtils.getRelativeTimeSpanString(syncedAt, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        }
+        return context.getString(R.string.last_updated, ago)
+    }
 
     // "A, B, C et al." when there are more authors than fit in a row
     fun shortAuthors(context: Context, authors: List<String>): String {

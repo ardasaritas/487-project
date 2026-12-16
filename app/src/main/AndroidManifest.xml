@@ -5,7 +5,9 @@
     <!-- Needed by Retrofit to download the paper list from jsonbin.io -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- PaperTrackerApp schedules the background sync (WorkManager) once per app start -->
     <application
+        android:name=".worker.PaperTrackerApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
