@@ -38,6 +38,13 @@
     <string name="refresh_failed">Could not load new papers. Showing saved papers.</string>
     <string name="retry">Retry</string>
 
+    <!-- Background sync (#7) -->
+    <string name="last_updated">Last updated %1$s</string>
+    <string name="last_updated_just_now">just now</string>
+    <string name="last_updated_never">Not updated yet</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_now_started">Sync started. New papers appear when it finishes.</string>
+
     <!-- Paper details (#4) -->
     <string name="detail_title">Paper details</string>
     <string name="detail_back">Back</string>

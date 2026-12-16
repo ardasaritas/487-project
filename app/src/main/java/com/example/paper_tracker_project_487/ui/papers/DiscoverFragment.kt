@@ -1,9 +1,14 @@
 package com.example.paper_tracker_project_487.ui.papers
 
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -12,6 +17,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.paper_tracker_project_487.BuildConfig
+import com.example.paper_tracker_project_487.MainActivity
 import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
@@ -19,8 +26,12 @@ import com.example.paper_tracker_project_487.databinding.FragmentDiscoverBinding
 import com.example.paper_tracker_project_487.databinding.ViewAreaFilterChipBinding
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
+import com.example.paper_tracker_project_487.util.PaperFormatter
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 // The Discover tab: a list of all papers
@@ -50,6 +61,8 @@ class DiscoverFragment : Fragment() {
         // Pull to refresh: download the list again
         binding.swipeRefresh.setOnRefreshListener { viewModel.refresh() }
 
+        addToolbarActions(binding)
+
         // Collect only while the screen is visible
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -71,6 +84,13 @@ class DiscoverFragment : Fragment() {
                 launch {
                     viewModel.areas.collect { areas -> showAreaChips(binding, areas) }
                 }
+                // "Last updated …": new text when a sync saves a new time, and once a minute
+                // so "5 minutes ago" keeps counting while the screen is open
+                launch {
+                    combine(viewModel.lastSyncedAt, everyMinute()) { syncedAt, now ->
+                        PaperFormatter.lastUpdated(requireContext(), syncedAt, now)
+                    }.collect { text -> binding.tvLastUpdated.text = text }
+                }
                 launch {
                     viewModel.refreshFailed.collect {
                         Snackbar.make(binding.root, R.string.refresh_failed, Snackbar.LENGTH_LONG)
@@ -81,6 +101,34 @@ class DiscoverFragment : Fragment() {
             }
         }
         return binding.root
+    }
+
+    // Adds the Discover actions to the shared toolbar in MainActivity. Passing viewLifecycleOwner
+    // removes them again when the user switches to another tab.
+    private fun addToolbarActions(binding: FragmentDiscoverBinding) {
+        val toolbar = (requireActivity() as MainActivity).binding.toolbar
+        toolbar.addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.discover_actions, menu)
+                // "Sync now" is a demo / testing tool, so only debug builds show it
+                menu.findItem(R.id.actionSyncNow).isVisible = BuildConfig.DEBUG
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                if (menuItem.itemId != R.id.actionSyncNow) return false
+                viewModel.syncNow()
+                Snackbar.make(binding.root, R.string.sync_now_started, Snackbar.LENGTH_SHORT).show()
+                return true
+            }
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    // Emits the current time now and then once a minute, while it is collected
+    private fun everyMinute(): Flow<Long> = flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            delay(DateUtils.MINUTE_IN_MILLIS)
+        }
     }
 
     // One chip per research area, plus "All" first. A chip only tells the ViewModel what was

@@ -10,6 +10,17 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- "Last updated 2 hours ago" (#7). Changes when pull to refresh or the background sync finishes. -->
+        <TextView
+            android:id="@+id/tvLastUpdated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/paper_content_padding"
+            android:paddingTop="@dimen/paper_text_gap"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Last updated 2 hours ago" />
+
         <!-- Research-area chips (#6). They are built in code, because the areas come from Room. -->
         <HorizontalScrollView
             android:layout_width="match_parent"

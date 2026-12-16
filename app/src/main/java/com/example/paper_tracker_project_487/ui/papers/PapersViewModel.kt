@@ -7,6 +7,7 @@ import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
+import com.example.paper_tracker_project_487.worker.SyncScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -51,6 +52,10 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    // Time of the last successful sync (pull to refresh or the background worker), null = never
+    val lastSyncedAt: StateFlow<Long?> = repository.observeLastSyncedAt()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     // true while a download is running: drives the pull-to-refresh spinner
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -67,6 +72,12 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     // Called when a chip is tapped; null selects "All"
     fun selectArea(area: ResearchArea?) {
         _selectedArea.value = area
+    }
+
+    // Debug "Sync now": runs the WorkManager job once instead of refreshing here,
+    // so the demo shows the real background worker (Background Task Inspector)
+    fun syncNow() {
+        SyncScheduler.syncNow(getApplication())
     }
 
     fun refresh() {

@@ -9,6 +9,7 @@ import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
+import com.example.paper_tracker_project_487.data.prefs.SyncPreferences
 import com.example.paper_tracker_project_487.data.remote.ApiConstants
 import com.example.paper_tracker_project_487.data.remote.RetrofitClient
 import com.example.paper_tracker_project_487.data.remote.dto.toMetadata
@@ -26,6 +27,7 @@ class PaperRepository(context: Context) {
     private val paperDao = database.paperDao()
     private val collectionDao = database.collectionDao()
     private val api = RetrofitClient.api
+    private val syncPreferences = SyncPreferences(appContext)
 
     // Papers
     fun observeAll(): Flow<List<PaperEntity>> = paperDao.observeAll()
@@ -84,6 +86,9 @@ class PaperRepository(context: Context) {
     suspend fun removeFromCollection(arxivId: String, collectionId: Long) =
         collectionDao.removePaper(arxivId, collectionId)
 
+    // When the last successful refresh happened (null = never). Shown as "Last updated" on Discover.
+    fun observeLastSyncedAt(): Flow<Long?> = syncPreferences.observeLastSyncedAt()
+
     // Downloads the paper list with Retrofit and saves it into Room.
     // The screens observe Room, so they update by themselves when the rows change.
     // Returns how many papers were saved, or the error (for example no internet).
@@ -94,6 +99,8 @@ class PaperRepository(context: Context) {
             val papers = response.papers.orEmpty().mapNotNull { it.toMetadata() }
             // Writes only the metadata columns, so bookmarks, read state and PDFs stay
             paperDao.upsertAll(papers)
+            // Saved here, so pull to refresh and the background worker both update "Last updated"
+            syncPreferences.saveLastSyncedAt(System.currentTimeMillis())
             Result.success(papers.size)
         } catch (e: CancellationException) {
             throw e   // the screen was closed: let the coroutine stop normally
