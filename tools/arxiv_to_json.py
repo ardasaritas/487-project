@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -29,6 +30,8 @@ DEFAULT_CATEGORIES = [
     "cs.AI", "cs.LG", "cs.CV", "cs.CL", "math.ST", "physics.optics", "q-bio.NC", "econ.EM",
 ]
 JSONBIN_FREE_LIMIT_BYTES = 100 * 1024   # check jsonbin's current plan limits before uploading
+MAX_ATTEMPTS = 4          # per category, when arXiv rate-limits us
+RETRY_WAIT_SECONDS = 15   # waits 15, 30, 45 s unless arXiv sends Retry-After
 
 
 def clean(text):
@@ -53,8 +56,25 @@ def fetch_category(category, count):
     })
     request = urllib.request.Request(f"{API_URL}?{query}",
                                      headers={"User-Agent": "ctis487-paper-tracker-script"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return ET.fromstring(response.read())
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return ET.fromstring(response.read())
+        except urllib.error.HTTPError as error:
+            # 429 = arXiv says "too many requests"; 503 = busy. Wait and try again.
+            if error.code not in (429, 503) or attempt == MAX_ATTEMPTS:
+                raise
+            retry_after = error.headers.get("Retry-After", "")
+            wait = int(retry_after) if retry_after.isdigit() else RETRY_WAIT_SECONDS * attempt
+            print(f"{category}: arXiv answered {error.code}, retrying in {wait} s", file=sys.stderr)
+            time.sleep(wait)
+        except (TimeoutError, urllib.error.URLError) as error:
+            # arXiv was too slow to answer, or the connection dropped
+            if attempt == MAX_ATTEMPTS:
+                raise
+            wait = RETRY_WAIT_SECONDS * attempt
+            print(f"{category}: {error}, retrying in {wait} s", file=sys.stderr)
+            time.sleep(wait)
 
 
 def entry_to_paper(entry, abstract_limit):
