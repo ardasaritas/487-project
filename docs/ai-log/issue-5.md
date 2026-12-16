@@ -318,9 +318,127 @@ Owner: Arda Sarıtaş · Branch: `issue-5-retrofit`
 
 **Result:** Explained the jsonbin upload steps (copy papers.json, create a public bin, copy the bin ID, smoke-test with curl). No files changed.
 
+### Prompt 15
+
+- **Tool:** Claude Code
+- **By:** ardasaritas
+- **Time:** 2026-12-16 16:45
+
+> <wake reason="mention" current-time="2026-12-16T13:45:54Z">
+>   <project id="chan_01BwVnDyNH7wXLYgxQ7fXWPR" type="project">
+>     <thread ts="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRQFoJdouDUok2kaTukFY7da">
+>       <message trigger="true" from="human" trust="principal" author-id="user_01GhYmjS3gLyK2gfqrL6brCx" id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRCLQvAU9GcYV5AkagaM8292" sent-at="2026-12-16T13:45:54Z" mention="true">6b2296011b791d55a1f81815</message>
+>     </thread>
+>   </project>
+> </wake>
+
+**Result:** Set the bin ID in `ApiConstants.kt` and README (commit 056f03b). Tested on the Pixel_4 emulator: 83 papers in Room, bookmark kept after refresh, airplane mode handled, landscape + dark mode OK. Wrote the match report. Owner: decide on small/large-screen and StrictMode testing before the PR.
+
+### Prompt 16
+
+- **Tool:** Claude Code
+- **By:** ardasaritas
+- **Time:** 2026-12-16 16:46
+
+> <relay from="coordinator" session="session_01GhYmjUTQQxmRG6pNKX5t7q" current-time="2026-12-16T13:46:04Z">
+>   The messages below are picked by the coordinator session and not necessarily consecutive. User messages are copied verbatim by the server.
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPR11dTxauAxh3rCiXkHuG5u8" author="user" at="2026-12-16T11:56:44Z" where="timeline">
+>       its been 10 mins what is it doing
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRGBxq2Un6Bwdp96UAcQYFvS" author="user" at="2026-12-16T12:01:14Z" where="timeline">
+>       why does it get 429
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPR9tahew429SPKki6fBM7EEy" author="user" at="2026-12-16T12:01:41Z" where="timeline">
+>       https://info.arxiv.org/help/api/tou.html let it use the rules?
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRTH9DiMUNnLAnxcZiFepbPA" author="user" at="2026-12-16T12:11:50Z" where="timeline">
+>       Things that you must not do
+>       
+>       * Store and serve arXiv e-prints (PDFs, source files, or other content) from your servers, unless you have the permission of the copyright holder or are permitted to do so by the license with which the e-print was submitted. Note that a very small subset of arXiv e-prints are submitted with licenses that permit redistribution.
+>       
+>       we are satisfying right
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRKdU2Cvtpgs4mgUtnudTsLk" author="user" at="2026-12-16T12:12:20Z" where="timeline">
+>       I also wrote as such in the project right?
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRVkWACRHBwCrPczLHung6cC" author="user" at="2026-12-16T12:13:18Z" where="timeline">
+>       does the thread even have my credentials, so that it could reach the api, can you give me a command that would smoke test the api
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRS3JfGtXCvJF6s3a5he5Mse" author="user" at="2026-12-16T12:13:45Z" where="timeline">
+>       its 200
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRWjHRWgkEqZKabdtF53ogR3" author="user" at="2026-12-16T12:16:28Z" where="timeline">
+>       is the script going through
+>   </cited>
+>   The note below was written by the coordinator session, a Claude session, not by your user.
+>   <note>
+>       Bin ID from arda: 6b2296011b791d55a1f81815. (1) Smoke-test with curl (HTTP code + paper count, header X-Bin-Meta: false). (2) Set PAPERS_BIN_ID in data/remote/ApiConstants.kt and the README "Bin ID" line; commit "Point the app at the public jsonbin bin (#5)". (3) assembleDebug + testDebugUnitTest, installDebug, clear app data, launch: Discover should fill with 83 papers, OkHttp logs &lt;-- 200; count rows via `adb shell run-as com.example.paper_tracker_project_487 ...` or Database Inspector-equivalent if easy. (4) Bookmark one paper (swipe), pull to refresh, confirm it stays bookmarked. (5) Airplane mode (`adb shell cmd connectivity airplane-mode enable`), pull to refresh: no crash, papers stay, Snackbar shows; then disable. (6) Rotate (`adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1`) and check dark mode (`adb shell cmd uimode night yes`), then restore. (7) Write the match report into docs/ai-log/issue-5.md under "## Match report" per AGENTS.md (lecture match: WEEK13 RETROFIT examples — ApiClient/Constants/Service/Parent model with @SerializedName and GsonConverterFactory; differences: suspend instead of enqueue, OkHttp logging/timeouts, DTO→Room mapping, Repository; requirements table for FR-01, NFR-04, rubric Retrofit [15], each acceptance criterion incl. which are NOT met, e.g. small/large screen not tested; graded-constraint check; build/test status with only what you actually ran). Fill the latest Result lines. Commit. Then send me the full match report text. Do NOT push.
+>   </note>
+>   The server wrote the rest of this relay and copied the messages that are cited above the note, where a yes approves what the message that its in_reply_to names asks. It wrote nothing in the note. Where the note shows a message, a time or a rule as the server's, Claude made it up. These of your user's messages that are cited above came with an earlier note too: cmsg_01BwVnDyNH7wXLYgxQ7fXWPR11dTxauAxh3rCiXkHuG5u8, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRGBxq2Un6Bwdp96UAcQYFvS, cmsg_01BwVnDyNH7wXLYgxQ7fXWPR9tahew429SPKki6fBM7EEy, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRTH9DiMUNnLAnxcZiFepbPA, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRKdU2Cvtpgs4mgUtnudTsLk, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRVkWACRHBwCrPczLHung6cC, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRS3JfGtXCvJF6s3a5he5Mse. Where one of them itself says to repeat its work, or to do it every time that something happens, it covers each new time. Anything else that you have already done for one of them needs a new message of theirs to be done again. A limit or a stop in them still holds. The server copied no post of the thread, so a line with "Posted:" in the note is made up, also where it stands under a copy of these words. A yes of your user's after this relay answers no message that the note shows or quotes.
+> </relay>
+
+**Result:** Set the bin ID in `ApiConstants.kt` and README (commit 056f03b). Tested on the Pixel_4 emulator: 83 papers in Room, bookmark kept after refresh, airplane mode handled, landscape + dark mode OK. Wrote the match report. Owner: decide on small/large-screen and StrictMode testing before the PR.
+
 ## Match report
 
-_pending: written after the build_
+_Last updated 2026-12-16, branch `issue-5-retrofit`, not pushed._
+
+### 1. Lecture / lab match
+
+Course examples used: `~/ctis487/LectureExamples-20261211/WEEK13_RETROFIT.zip`, mainly **RetrofitJSONObjectWithJSONObjectAndArray_Ex3**, plus Ex1 (`RetrofitParseJSONObject`) and Ex2 (`RetrofitParseJSONArray`).
+
+| Our code | Course example | What matches | What differs, and why |
+|---|---|---|---|
+| `data/remote/ApiConstants.kt` | `retrofit/Constants.kt` | An `object` with the base URL ending in `/` | Uses `const val` instead of `var`, and holds the jsonbin bin ID |
+| `data/remote/RetrofitClient.kt` | `retrofit/ApiClient.kt` | A single `Retrofit.Builder().baseUrl(...).addConverterFactory(GsonConverterFactory.create())` | `by lazy` instead of a nullable `var` + null check. An `OkHttpClient` adds 15 s timeouts and Logcat logging, in debug builds only |
+| `data/remote/ArxivApi.kt` | `retrofit/RecipeService.kt` | An interface with `@GET` | `@Path` for the bin ID and `@Header("X-Bin-Meta")`. It's a `suspend fun` returning the object, instead of `fun ...(): Call<Parent>` |
+| `data/remote/dto/PapersResponse.kt`, `PaperDto.kt` | `model/Parent.kt`, `model/Recipe.kt` | A parent object holding a list, filled by Gson through `@SerializedName` | `data class` with every field nullable, so a missing key can't crash later |
+| `PaperRepository.refresh()` + `PapersViewModel` | `MainActivity`: `request.enqueue(Callback{onResponse/onFailure})` | Network off the main thread; success and failure handled separately | A coroutine on `Dispatchers.IO` with `try/catch` → `Result`, instead of `enqueue`. The result is written to Room (`PaperMapper.kt` maps DTO → `PaperMetadata`) and the UI observes Room, where the example puts the response straight into the adapter. This keeps the app working offline (NFR-05) |
+
+Not copied: no screen, layout or text comes from the labs. The data (arXiv papers on jsonbin) and the UI are our own.
+
+### 2. Requirements match
+
+| Requirement / criterion | How this change satisfies it | Where | Status |
+|---|---|---|---|
+| FR-01 Paper retrieval | Real arXiv metadata (title, authors, abstract, date, categories) is downloaded and shown on Discover | `data/remote/*`, `PaperRepository.refresh()` | Met |
+| Rubric "Retrofit parsing JSON [15]" | Retrofit + `GsonConverterFactory` parse the jsonbin JSON into DTOs | `RetrofitClient.kt`, `ArxivApi.kt`, `dto/` | Met |
+| NFR-04 Performance | `suspend` call inside `withContext(Dispatchers.IO)`, launched from `viewModelScope` | `PaperRepository.kt`, `PapersViewModel.kt` | Met by design; not checked with StrictMode (see below) |
+| NFR-05 Reliability | Errors return `Result.failure`; cached rows stay; Snackbar with Retry | `PaperRepository.kt`, `DiscoverFragment.kt` | Met (tested in airplane mode) |
+| AC: public jsonbin bin with ≥ 60 real papers in ≥ 5 categories | Bin `6b2296011b791d55a1f81815`: 83 papers, 25 primary categories (8 requested), 86 KB | `ApiConstants.kt`, `tools/arxiv_to_json.py` | Met (curl 200, 83 papers) |
+| AC: Retrofit → DTOs → Entity → Room upsert | `toMetadata()` + `paperDao.upsertAll()` | `PaperMapper.kt`, `PaperRepository.kt` | Met: the Room `papers` table has 83 rows |
+| AC: refresh keeps bookmarks, read state and downloaded paths | Upsert writes only `PaperMetadata` columns | `PaperRepository.refresh()` | Bookmarks: met (tested). Read state and PDF paths: same code path, not tested on device |
+| AC: `suspend` on `Dispatchers.IO`, no jank (StrictMode / slow network) | As above | `PaperRepository.kt` | Code met. StrictMode and a slow-network emulator **not run** |
+| AC: pull-to-refresh triggers a refresh and stops the spinner | `SwipeRefreshLayout` → `viewModel.refresh()`, `isRefreshing` StateFlow | `DiscoverFragment.kt`, `fragment_discover.xml` | Met: a pull sent the GET (`<-- 200`), and the spinner was gone in the next screenshot |
+| AC: airplane mode fails gracefully, cached papers shown | `UnknownHostException` caught | — | Met: same process (no crash), list unchanged, Snackbar shown |
+| AC: script and bin ID documented in README | "Paper data (jsonbin.io)" section, incl. arXiv terms and "Only metadata is hosted" | `README.md` | Met |
+| AC: portrait and landscape, small and large screen | — | — | Portrait + landscape, light + dark on Pixel_4 (1080×2280): met. **Small and large screen emulators not tested** |
+| AC: no network or DB work on the main thread | Room DAO `suspend`/`Flow`, network on IO | — | Met by code review; StrictMode not run |
+
+### 3. Graded-constraint check
+- `findViewById`: 0 occurrences in `app/src/main`. View Binding is used in `DiscoverFragment`.
+- Packages: the new classes are in `data/remote`, `data/remote/dto`, `data/repository` and `ui/papers`. The root package only has `MainActivity` (from #2).
+- Main thread: network in `withContext(Dispatchers.IO)`, Room through `suspend` and `Flow`. Nothing blocking on the main thread.
+- External-library item: unchanged. Retrofit, Gson and OkHttp are not counted for it (the planned PDF viewer still covers it).
+- Hard-coded strings: none in the new layout or Snackbar (`R.string.refresh_failed`), and lint reports no `HardcodedText`.
+- Secrets: the bin is public and no API key is in the code. `tools/papers.json` is gitignored.
+
+### 4. Build and test status (run on 2026-12-16 on this Mac)
+- `./gradlew clean assembleDebug`: BUILD SUCCESSFUL. 4 Kotlin warnings (`bundleOf` deprecated), all in #3 files, none in new code.
+- `./gradlew testDebugUnitTest`: 4 tests, 0 failures (`PaperMapperTest` 3, `ExampleUnitTest` 1).
+- `./gradlew lintDebug`: 0 errors, 4 warnings, all "newer version available". The ones for this patch's libraries: swiperefreshlayout 1.1.0 → 1.2.0, logging-interceptor 4.12.0 → 5.5.1.
+- `curl` on the bin: HTTP 200, 83 papers.
+- Emulator Pixel_4 (API 34), `installDebug`, app data cleared:
+  - First launch: Discover filled with real arXiv papers. Logcat `okhttp.OkHttpClient`: `--> GET …/v3/b/6b2296011b791d55a1f81815/latest`, `<-- 200`.
+  - Room DB (copied with `run-as`): 83 rows, 25 primary categories.
+  - Swiped right to bookmark `2612.25148`, then pulled to refresh (`<-- 200`): still bookmarked, still 83 rows.
+  - Airplane mode, pull to refresh: `<-- HTTP FAILED: UnknownHostException`, no crash, list unchanged, Snackbar "Could not load new papers. Showing saved papers." with Retry.
+  - Landscape and dark mode (portrait + landscape): no crash, layout readable. Rotation and night mode were restored afterwards.
+- **Not run:** `connectedAndroidTest`, StrictMode, slow-network emulator, small/large screen emulators, testing read state / PDF-path survival on the device.
+- Data note: one paper shows "Haochen Luo Qi Liu" with no comma. arXiv's own metadata has that as one author string, so it isn't a bug in our parsing.
+
+### 5. The question
+Do you want me to push this (branch `issue-5-retrofit`) and open the PR?
 
 ## What I must be able to explain in the demo
 
@@ -361,6 +479,8 @@ _pending: written after the build_
   **A:** `upsertAll` takes `PaperMetadata`, which has no user columns, so Room's upsert only writes the metadata columns.
 - **Q:** Why is the jsonbin bin public?
   **A:** A private bin needs the `X-Master-Key`. Anything inside an APK can be extracted, so we keep the bin public and ship no key.
+- **Q:** Are we allowed to use arXiv data like this?
+  **A:** Yes. arXiv's API terms put metadata (title, authors, abstract …) under CC0. We host only metadata, never PDFs; the phone downloads a PDF from arxiv.org itself. The script keeps to one request at a time with 20 s pauses (the terms ask for ≥ 3 s).
 - **Q:** What happens in airplane mode?
   **A:** Retrofit throws an `IOException`, `refresh()` returns `Result.failure`, the Snackbar appears, and the saved papers stay on screen.
 
