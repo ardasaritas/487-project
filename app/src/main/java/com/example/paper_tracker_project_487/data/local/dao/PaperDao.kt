@@ -3,6 +3,7 @@ package com.example.paper_tracker_project_487.data.local.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.example.paper_tracker_project_487.data.local.entity.CategoryCount
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,14 @@ interface PaperDao {
     // A Flow sends a new list every time the table changes
     @Query("SELECT * FROM papers ORDER BY publishedDate DESC")
     fun observeAll(): Flow<List<PaperEntity>>
+
+    // Papers of one research area. "IN" because the "Other" chip can stand for several codes.
+    @Query("SELECT * FROM papers WHERE primaryCategory IN (:codes) ORDER BY publishedDate DESC")
+    fun observeByCategories(codes: List<String>): Flow<List<PaperEntity>>
+
+    // How many papers each primary category has, for the chip labels, e.g. "Machine Learning (8)"
+    @Query("SELECT primaryCategory, COUNT(*) AS paperCount FROM papers GROUP BY primaryCategory")
+    fun observeCategoryCounts(): Flow<List<CategoryCount>>
 
     @Query("SELECT * FROM papers WHERE isBookmarked = 1 ORDER BY bookmarkedAt DESC")
     fun observeBookmarked(): Flow<List<PaperEntity>>
