@@ -16,6 +16,23 @@ Owner: Arda Sarıtaş · Branch: `issue-8-grid-toggle`
 
 **Result:** Added the grid layout `item_paper_grid.xml` (with the same ⋮ options button as the list row) and a second view type in `PaperAdapter` (`PaperListViewHolder` / `PaperGridViewHolder`). Added a list/grid toolbar button in `MainActivity`, the choice saved in `data/prefs/DisplayPreferences.kt`, `PaperLayout` to switch `LinearLayoutManager` ↔ `GridLayoutManager`, and span counts in `values*/integers.xml`. Discover and Library use the same choice. Unit test `ViewModeTest`. Owner: check the grid card on the emulator in portrait, landscape, and on a tablet.
 
+### Prompt 2
+
+- **Tool:** Claude Code
+- **By:** ardasaritas
+- **Time:** 2026-12-16 17:39
+
+> <wake reason="mention" current-time="2026-12-16T14:39:02Z">
+>   <project id="chan_01BwVnDyNH7wXLYgxQ7fXWPR" type="project">
+>     <thread ts="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRWwUFy8rvi9oNNnvTQyw6oA">
+>       <message trigger="true" from="human" trust="principal" author-id="user_01GhYmjS3gLyK2gfqrL6brCx" id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPR5y7RPk74QYiXUEQ6qN6YwJ" sent-at="2026-12-16T14:39:02Z" mention="true">push open pr then you can merge</message>
+>     </thread>
+>   </project>
+>   <system-note>If one quick read gets you the answer, just answer. Otherwise, before any other tool, instead of a reaction, send one `reply` of at most 20 words saying your first step without restating the message, so the person is not left waiting.</system-note>
+> </wake>
+
+**Result:** Pushed `issue-8-grid-toggle`, opened the PR (Closes #8) and squash-merged it into `main` at the user's request. Emulator checks were not run before the merge; owner: run them on `main`.
+
 ## Match report
 
 _Last updated 2026-12-16, branch `issue-8-grid-toggle`._
