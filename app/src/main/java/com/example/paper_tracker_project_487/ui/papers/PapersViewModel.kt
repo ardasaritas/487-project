@@ -5,10 +5,18 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
+// Shared by the Activity (see DiscoverFragment), so init runs once per app start
+// and not every time the user comes back to the Discover tab.
 class PapersViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PaperRepository(application)
@@ -17,4 +25,28 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     // WhileSubscribed keeps the query alive for 5 seconds, long enough for a rotation.
     val papers: StateFlow<List<PaperEntity>?> = repository.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // true while a download is running: drives the pull-to-refresh spinner
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    // One-time "refresh failed" events. A Channel delivers each event once,
+    // so the Snackbar is not shown again after a rotation.
+    private val _refreshFailed = Channel<Unit>(Channel.CONFLATED)
+    val refreshFailed: Flow<Unit> = _refreshFailed.receiveAsFlow()
+
+    init {
+        refresh()   // load fresh papers when the app starts
+    }
+
+    fun refresh() {
+        if (_isRefreshing.value) return   // a refresh is already running
+        _isRefreshing.value = true
+        viewModelScope.launch {
+            // The repository switches to Dispatchers.IO, so the main thread never waits
+            val result = repository.refresh()
+            _isRefreshing.value = false
+            if (result.isFailure) _refreshFailed.send(Unit)
+        }
+    }
 }

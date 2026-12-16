@@ -34,7 +34,9 @@
     <string name="paper_bookmarked">Bookmarked</string>
     <string name="paper_not_bookmarked">Not bookmarked</string>
     <string name="paper_read">Read</string>
-    <string name="paper_list_empty">No papers yet.</string>
+    <string name="paper_list_empty">No papers yet. Pull down to load them.</string>
+    <string name="refresh_failed">Could not load new papers. Showing saved papers.</string>
+    <string name="retry">Retry</string>
 
     <!-- Paper details (#4) -->
     <string name="detail_title">Paper details</string>

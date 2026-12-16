@@ -43,3 +43,8 @@ replay_pid*
 # ---- OS ----
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+# Output of tools/arxiv_to_json.py (uploaded to jsonbin, not committed)
+tools/papers.json
