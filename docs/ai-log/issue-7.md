@@ -16,6 +16,23 @@ Owner: Arda Sarıtaş · Branch: `issue-7-workmanager-sync`
 
 **Result:** Pulled `main` and checked the #6 merge: `./gradlew assembleDebug testDebugUnitTest` passed, nothing to fix. Picked #7 (next stage-2 issue in order, unblocked by #5, blocks Başak's #11). Added WorkManager: `worker/PaperSyncWorker.kt`, `worker/SyncScheduler.kt`, `worker/PaperTrackerApp.kt`, `data/prefs/SyncPreferences.kt`, a "Last updated" line and a debug "Sync now" toolbar item on Discover, and the unit test `PaperSyncWorkerTest`. Owner: test on the emulator with the steps in the issue (Background Task Inspector).
 
+### Prompt 2
+
+- **Tool:** Claude Code
+- **By:** ardasaritas
+- **Time:** 2026-12-16 17:27
+
+> <wake reason="mention" current-time="2026-12-16T14:27:50Z">
+>   <project id="chan_01BwVnDyNH7wXLYgxQ7fXWPR" type="project">
+>     <thread ts="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRWwUFy8rvi9oNNnvTQyw6oA">
+>       <message trigger="true" from="human" trust="principal" author-id="user_01GhYmjS3gLyK2gfqrL6brCx" id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRMGiaPyZuCou7tJvmG4JZKB" sent-at="2026-12-16T14:27:50Z" mention="true">can you look at week 14 I&#39;ve just added</message>
+>     </thread>
+>   </project>
+>   <system-note>If one quick read gets you the answer, just answer. Otherwise, before any other tool, instead of a reaction, send one `reply` of at most 20 words saying your first step without restating the message, so the person is not left waiting.</system-note>
+> </wake>
+
+**Result:** Read the new WEEK14_RoomRetrofitOrders example (Retrofit download saved into Room, UI observes Room with LiveData). It has no WorkManager, but it matches the data flow the worker reuses, so I added it to the match report's lecture match. No code change.
+
 ## Match report
 
 _Last updated 2026-12-16, branch `issue-7-workmanager-sync`._
@@ -23,6 +40,7 @@ _Last updated 2026-12-16, branch `issue-7-workmanager-sync`._
 ### 1. Lecture / lab match
 
 - **WorkManager, CoroutineWorker, Application class, SharedPreferences:** no example in `~/ctis487` (searched the lecture examples and LabGuide 1-10 PDFs; none mention WorkManager, workers, services or SharedPreferences). The code follows the official Android "Schedule tasks with WorkManager" guide instead, and is written in the same style as the rest of the project (plain classes, a singleton `object`, comments in plain language).
+- **Retrofit → Room → observed UI (WEEK14_RoomRetrofitOrders):** the course example downloads JSON with Retrofit, inserts it into Room, and the screen updates because it observes Room (`LiveData`). The worker does the same through `PaperRepository.refresh()`: write to Room, never to the UI. Like the example's "skip orders already saved" check, our upsert keeps existing user data (bookmarks, read state). Differences, on purpose: the example uses `Call.enqueue` callbacks, `allowMainThreadQueries()` and `!!` on the response; we use `suspend` + `Dispatchers.IO` and null-safe mapping, because AGENTS.md forbids blocking the main thread and `!!` on network data.
 - **Repository + Room Flow (WEEK12_RoomDB_LiveData):** the worker does not talk to Room or Retrofit itself. It calls the same `PaperRepository.refresh()` from #5, and the screens keep observing Room, as in the course's repository pattern. Difference: the course example uses LiveData, this project uses `Flow` / `StateFlow` (already chosen in #2).
 
 ### 2. Requirements match
