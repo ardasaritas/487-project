@@ -149,6 +149,8 @@ The script asks the arXiv API for the newest papers in several categories (one r
                 "pdfUrl": "https://arxiv.org/pdf/2412.01234", "absUrl": "https://arxiv.org/abs/2412.01234" } ] }
 ```
 
+**Only metadata is hosted.** The jsonbin file holds titles, authors, abstracts, dates, categories and links (arXiv metadata is CC0). We never store or serve PDFs or source files: when a user downloads a paper (FR-07), their own device fetches the PDF directly from arxiv.org and keeps it in the app's private storage.
+
 ## Team
 
 | Member | Stage | Responsibilities |
