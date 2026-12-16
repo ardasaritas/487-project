@@ -140,7 +140,7 @@ python3 tools/arxiv_to_json.py                       # writes tools/papers.json 
 python3 tools/arxiv_to_json.py --per-category 12     # more papers per category
 ```
 
-The script asks the arXiv API for the newest papers in several categories (one request every 3 seconds), converts the Atom XML to the format below, and removes duplicates. Upload `tools/papers.json` to jsonbin (Create Bin, set it to **public**) and put the bin ID above.
+The script asks the arXiv API for the newest papers in several categories (one request every 20 seconds, within arXiv's [API terms](https://info.arxiv.org/help/api/tou.html); a category that keeps failing is skipped), converts the Atom XML to the format below, and removes duplicates. Upload `tools/papers.json` to jsonbin (Create Bin, set it to **public**) and put the bin ID above.
 
 ```json
 { "updatedAt": "2026-12-16T10:00:00Z",

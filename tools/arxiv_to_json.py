@@ -8,7 +8,8 @@ and the app downloads it with Retrofit (issue #5).
     python3 tools/arxiv_to_json.py --per-category 12 --out my.json
 
 Only uses the Python standard library. arXiv asks for at most one request every
-3 seconds, so the script waits between categories.
+3 seconds, so the script waits DELAY_SECONDS (20 s) between categories. A category that
+still fails after all retries is skipped; the papers already collected are still saved.
 """
 import argparse
 import json
@@ -32,9 +33,11 @@ DEFAULT_CATEGORIES = [
 JSONBIN_FREE_LIMIT_BYTES = 100 * 1024   # check jsonbin's current plan limits before uploading
 # arXiv API terms: at most one request every 3 seconds, one connection at a time
 # (https://info.arxiv.org/help/api/tou.html). We stay above that.
-DELAY_SECONDS = 5          # pause between categories
+DELAY_SECONDS = 20         # pause between categories (arXiv also limits short bursts)
 MAX_RETRIES = 5            # tries per category when arXiv is busy or rate-limits us
 FIRST_RETRY_WAIT = 10      # 10, 20, 40, 80 s unless arXiv sends Retry-After
+MIN_PAPERS = 60            # issue #5 needs at least 60 papers ...
+MIN_CATEGORIES = 5         # ... in at least 5 primary categories
 
 
 def clean(text):
@@ -119,7 +122,11 @@ def main():
     for i, category in enumerate(args.categories):
         if i > 0:
             time.sleep(DELAY_SECONDS)   # arXiv API terms: >= 3 s between requests
-        feed = fetch_category(category, args.per_category)
+        try:
+            feed = fetch_category(category, args.per_category)
+        except (urllib.error.URLError, TimeoutError) as error:   # HTTPError is a URLError too
+            print(f"{category}: skipped ({error})", file=sys.stderr)
+            continue
         added = 0
         for entry in feed.findall(f"{ATOM}entry"):
             paper = entry_to_paper(entry, args.abstract_limit)
@@ -127,6 +134,10 @@ def main():
                 papers[paper["id"]] = paper
                 added += 1
         print(f"{category}: {added} papers", file=sys.stderr)
+
+    if not papers:   # don't overwrite a good file with an empty one
+        print("No papers collected, nothing written. Try again later.", file=sys.stderr)
+        sys.exit(1)
 
     result = {
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -140,6 +151,17 @@ def main():
     print(f"Wrote {len(papers)} papers to {args.out} ({size / 1024:.0f} KB)", file=sys.stderr)
     if size > JSONBIN_FREE_LIMIT_BYTES:
         print("Warning: bigger than 100 KB, lower --per-category or --abstract-limit", file=sys.stderr)
+    check_counts(papers.values())
+
+
+def check_counts(papers):
+    """Warns when the file is too small for issue #5 (60+ papers, 5+ primary categories)."""
+    papers = list(papers)
+    primaries = {p["primaryCategory"] for p in papers}
+    if len(papers) < MIN_PAPERS or len(primaries) < MIN_CATEGORIES:
+        print(f"Warning: only {len(papers)} papers in {len(primaries)} primary categories "
+              f"(need {MIN_PAPERS}+ in {MIN_CATEGORIES}+). Rerun later to fill in skipped ones.",
+              file=sys.stderr)
 
 
 if __name__ == "__main__":
