@@ -12,14 +12,15 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.databinding.FragmentLibraryPapersBinding
+import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
 import com.example.paper_tracker_project_487.ui.common.UiState
 import com.example.paper_tracker_project_487.ui.papers.PaperAdapter
+import com.example.paper_tracker_project_487.ui.papers.PaperLayout
 import kotlinx.coroutines.launch
 
 // The bookmarked papers, or the papers of one collection
@@ -27,6 +28,8 @@ class LibraryPapersFragment : Fragment() {
 
     private val viewModel: LibraryPapersViewModel by viewModels()
     private val actionsViewModel: PaperActionsViewModel by activityViewModels()
+    // List or grid. Shared with MainActivity, whose toolbar button changes it.
+    private val displayModeViewModel: DisplayModeViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,12 +42,19 @@ class LibraryPapersFragment : Fragment() {
         val adapter = PaperAdapter(actions)
         adapter.stateRestorationPolicy =
             RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-        binding.recyclerPapers.layoutManager = LinearLayoutManager(requireContext())
+        // Start in the saved mode (list or grid), so the screen does not jump after it opens
+        PaperLayout.apply(binding.recyclerPapers, adapter, displayModeViewModel.viewMode.value)
         binding.recyclerPapers.adapter = adapter
         actions.attachSwipe(binding.recyclerPapers, adapter)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Same list / grid choice as Discover (FR-08)
+                launch {
+                    displayModeViewModel.viewMode.collect { mode ->
+                        PaperLayout.apply(binding.recyclerPapers, adapter, mode)
+                    }
+                }
                 viewModel.papers.collect { state ->
                     binding.progress.isVisible = state is UiState.Loading
                     binding.tvMessage.isVisible =

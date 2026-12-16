@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toolbar actions of MainActivity. Added with a MenuProvider in MainActivity. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- List / grid toggle (#8). Icon and title are set in code from the current mode. -->
+    <item
+        android:id="@+id/actionToggleViewMode"
+        android:icon="@drawable/ic_view_grid"
+        android:title="@string/view_mode_show_grid"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        app:showAsAction="ifRoom" />
+</menu>

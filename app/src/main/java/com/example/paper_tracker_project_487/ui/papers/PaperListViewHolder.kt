@@ -9,8 +9,9 @@ import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.databinding.ItemPaperListBinding
 import com.example.paper_tracker_project_487.util.PaperFormatter
 
-// Keeps the views of one row, so they are looked up once and then reused for other papers
-class PaperViewHolder(
+// One row of the LIST layout (item_paper_list.xml). Keeps the views of the row,
+// so they are looked up once and then reused for other papers.
+class PaperListViewHolder(
     private val binding: ItemPaperListBinding,
     private val listener: PaperAdapter.PaperClickListener
 ) : RecyclerView.ViewHolder(binding.root) {

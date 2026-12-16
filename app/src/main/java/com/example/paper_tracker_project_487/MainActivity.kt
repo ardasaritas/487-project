@@ -1,20 +1,37 @@
 package com.example.paper_tracker_project_487
 
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.paper_tracker_project_487.data.model.ViewMode
 import com.example.paper_tracker_project_487.databinding.ActivityMainBinding
+import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.downloads.DownloadsFragment
 import com.example.paper_tracker_project_487.ui.library.LibraryFragment
 import com.example.paper_tracker_project_487.ui.papers.DiscoverFragment
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
+
+    // List / grid choice (#8). The paper fragments get this same instance with activityViewModels().
+    private val displayModeViewModel: DisplayModeViewModel by viewModels()
+
+    // The tab on screen, so the toggle is only shown on tabs that have a paper list
+    private var currentTabId = R.id.tabDiscover
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +50,8 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             binding.toolbar.title = item.title
+            currentTabId = item.itemId
+            binding.toolbar.invalidateMenu()   // show or hide the list / grid toggle
             when (item.itemId) {
                 R.id.tabDiscover -> showFragment(DiscoverFragment())
                 R.id.tabLibrary -> showFragment(LibraryFragment())
@@ -42,6 +61,8 @@ class MainActivity : AppCompatActivity() {
         }
         // Tapping the current tab again does nothing
         binding.bottomNavigation.setOnItemReselectedListener { }
+
+        addViewModeToggle()
 
         // After a rotation the FragmentManager restores the fragment by itself
         if (savedInstanceState == null) {
@@ -54,6 +75,35 @@ class MainActivity : AppCompatActivity() {
         super.onRestoreInstanceState(savedInstanceState)
         val selectedId = binding.bottomNavigation.selectedItemId
         binding.toolbar.title = binding.bottomNavigation.menu.findItem(selectedId).title
+        currentTabId = selectedId
+        binding.toolbar.invalidateMenu()
+    }
+
+    // The list / grid button in the toolbar. The icon shows the mode you switch TO.
+    private fun addViewModeToggle() {
+        binding.toolbar.addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.main_actions, menu)
+                val item = menu.findItem(R.id.actionToggleViewMode)
+                item.isVisible = currentTabId != R.id.tabDownloads
+                val showingGrid = displayModeViewModel.viewMode.value == ViewMode.GRID
+                item.setIcon(if (showingGrid) R.drawable.ic_view_list else R.drawable.ic_view_grid)
+                item.setTitle(if (showingGrid) R.string.view_mode_show_list else R.string.view_mode_show_grid)
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                if (menuItem.itemId != R.id.actionToggleViewMode) return false
+                displayModeViewModel.toggle()   // saved; the lists and this icon update from the Flow
+                return true
+            }
+        }, this)
+
+        // Redraw the toolbar icon whenever the mode changes
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                displayModeViewModel.viewMode.collect { binding.toolbar.invalidateMenu() }
+            }
+        }
     }
 
     private fun showFragment(fragment: Fragment) {

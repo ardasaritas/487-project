@@ -15,7 +15,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.BuildConfig
 import com.example.paper_tracker_project_487.MainActivity
@@ -24,6 +23,7 @@ import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.databinding.FragmentDiscoverBinding
 import com.example.paper_tracker_project_487.databinding.ViewAreaFilterChipBinding
+import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
 import com.example.paper_tracker_project_487.util.PaperFormatter
@@ -41,6 +41,8 @@ class DiscoverFragment : Fragment() {
     // does not start a new download each time
     private val viewModel: PapersViewModel by activityViewModels()
     private val actionsViewModel: PaperActionsViewModel by activityViewModels()
+    // List or grid. Shared with MainActivity, whose toolbar button changes it.
+    private val displayModeViewModel: DisplayModeViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,7 +56,8 @@ class DiscoverFragment : Fragment() {
         // Wait for the data before restoring the scroll position after a rotation
         adapter.stateRestorationPolicy =
             RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-        binding.recyclerPapers.layoutManager = LinearLayoutManager(requireContext())
+        // Start in the saved mode (list or grid), so the screen does not jump after it opens
+        PaperLayout.apply(binding.recyclerPapers, adapter, displayModeViewModel.viewMode.value)
         binding.recyclerPapers.adapter = adapter
         actions.attachSwipe(binding.recyclerPapers, adapter)
 
@@ -78,6 +81,12 @@ class DiscoverFragment : Fragment() {
                         // Small pull-down spinner while a refresh runs over an existing list
                         binding.swipeRefresh.isRefreshing = refreshing && !noPapers
                         adapter.submitList(papers)
+                    }
+                }
+                // Toolbar toggle (or the Library tab) changed the mode: switch the layout
+                launch {
+                    displayModeViewModel.viewMode.collect { mode ->
+                        PaperLayout.apply(binding.recyclerPapers, adapter, mode)
                     }
                 }
                 // Rebuild the chips when the areas or their counts change (e.g. after a refresh)
