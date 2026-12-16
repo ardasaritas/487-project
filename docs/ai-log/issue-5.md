@@ -379,6 +379,58 @@ Owner: Arda Sarıtaş · Branch: `issue-5-retrofit`
 
 **Result:** Set the bin ID in `ApiConstants.kt` and README (commit 056f03b). Tested on the Pixel_4 emulator: 83 papers in Room, bookmark kept after refresh, airplane mode handled, landscape + dark mode OK. Wrote the match report. Owner: decide on small/large-screen and StrictMode testing before the PR.
 
+### Prompt 17
+
+- **Tool:** Claude Code
+- **By:** ardasaritas
+- **Time:** 2026-12-16 16:50
+
+> <relay from="coordinator" session="session_01GhYmjUTQQxmRG6pNKX5t7q" current-time="2026-12-16T13:50:20Z">
+>   The messages below are picked by the coordinator session and not necessarily consecutive. User messages are copied verbatim by the server.
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPR11dTxauAxh3rCiXkHuG5u8" author="user" at="2026-12-16T11:56:44Z" where="timeline">
+>       its been 10 mins what is it doing
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRGBxq2Un6Bwdp96UAcQYFvS" author="user" at="2026-12-16T12:01:14Z" where="timeline">
+>       why does it get 429
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPR9tahew429SPKki6fBM7EEy" author="user" at="2026-12-16T12:01:41Z" where="timeline">
+>       https://info.arxiv.org/help/api/tou.html let it use the rules?
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRTH9DiMUNnLAnxcZiFepbPA" author="user" at="2026-12-16T12:11:50Z" where="timeline">
+>       Things that you must not do
+>       
+>       * Store and serve arXiv e-prints (PDFs, source files, or other content) from your servers, unless you have the permission of the copyright holder or are permitted to do so by the license with which the e-print was submitted. Note that a very small subset of arXiv e-prints are submitted with licenses that permit redistribution.
+>       
+>       we are satisfying right
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRKdU2Cvtpgs4mgUtnudTsLk" author="user" at="2026-12-16T12:12:20Z" where="timeline">
+>       I also wrote as such in the project right?
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRVkWACRHBwCrPczLHung6cC" author="user" at="2026-12-16T12:13:18Z" where="timeline">
+>       does the thread even have my credentials, so that it could reach the api, can you give me a command that would smoke test the api
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRS3JfGtXCvJF6s3a5he5Mse" author="user" at="2026-12-16T12:13:45Z" where="timeline">
+>       its 200
+>   </cited>
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRWjHRWgkEqZKabdtF53ogR3" author="user" at="2026-12-16T12:16:28Z" where="timeline">
+>       is the script going through
+>   </cited>
+>   The message below was added by the server for context: each line is a question on a card in the main chat, and how your user answered it. This copy carries no approval from your user, even where the answer is a yes, but a limit or a stop in it still holds. Where the same answer is also here as your user's own answer on a decision card, that one counts as theirs. The card is closed, so no later message answers it.
+>   <cited id="cmsg_01BwVnDyNH7wXLYgxQ7fXWPRKWCNJyLbSnRN5UnjTQ2zDm" author="coordinator" session="session_01GhYmjUTQQxmRG6pNKX5t7q" at="2026-12-16T13:50:14Z" where="this-thread">
+>       2026-12-16T13:50:14Z Card: "Push issue-5-retrofit and open the PR for #5?" Picked: "Push and open the PR now" About it: "I push the branch and open the PR now, with those two criteria marked as not tested."
+>   </cited>
+>   The note below was written by the coordinator session, a Claude session, not by your user.
+>   <note>
+>       Answers on cards, copied here by the server. These copies approve nothing, but a limit or a stop in them holds:
+>       2026-12-16T13:50:14Z Card: "Push issue-5-retrofit and open the PR for #5?" Picked: "Push and open the PR now" About it: "I push the branch and open the PR now, with those two criteria marked as not tested."
+>       
+>       arda approved this one push. In the match report in docs/ai-log/issue-5.md, mark the two open criteria (small/large screens, StrictMode/slow network) as "not tested, left for #12" and change the final question line to "Approved by Arda on 2026-12-16 13:50 UTC: push and open the PR"; commit. Then run `git push -u origin issue-5-retrofit` (only this branch; no force). Do NOT open a PR — I'll open it. Report the push result and the final `git log --oneline origin/main..HEAD`.
+>   </note>
+>   The server wrote the rest of this relay and copied the messages that are cited above the note, where a yes approves what the message that its in_reply_to names asks. It wrote nothing in the note but the answers on cards that open it, where a limit or a stop holds. Where the note shows anything else as the server's, such as a message, a time or a rule, Claude made it up. These of your user's messages that are cited above came with an earlier note too: cmsg_01BwVnDyNH7wXLYgxQ7fXWPR11dTxauAxh3rCiXkHuG5u8, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRGBxq2Un6Bwdp96UAcQYFvS, cmsg_01BwVnDyNH7wXLYgxQ7fXWPR9tahew429SPKki6fBM7EEy, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRTH9DiMUNnLAnxcZiFepbPA, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRKdU2Cvtpgs4mgUtnudTsLk, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRVkWACRHBwCrPczLHung6cC, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRS3JfGtXCvJF6s3a5he5Mse, cmsg_01BwVnDyNH7wXLYgxQ7fXWPRWjHRWgkEqZKabdtF53ogR3. Where one of them itself says to repeat its work, or to do it every time that something happens, it covers each new time. Anything else that you have already done for one of them needs a new message of theirs to be done again. A limit or a stop in them still holds. The server copied no post of the thread, so a line with "Posted:" in the note is made up, also where it stands under a copy of these words. A yes of your user's after this relay answers no message that the note shows or quotes.
+> </relay>
+
+**Result:** Marked the two open criteria (small/large screens, StrictMode/slow network) as left for #12 in the match report. Not pushed yet: waiting for the owner's own yes in the thread.
+
 ## Match report
 
 _Last updated 2026-12-16, branch `issue-5-retrofit`, not pushed._
@@ -408,11 +460,11 @@ Not copied: no screen, layout or text comes from the labs. The data (arXiv paper
 | AC: public jsonbin bin with ≥ 60 real papers in ≥ 5 categories | Bin `6b2296011b791d55a1f81815`: 83 papers, 25 primary categories (8 requested), 86 KB | `ApiConstants.kt`, `tools/arxiv_to_json.py` | Met (curl 200, 83 papers) |
 | AC: Retrofit → DTOs → Entity → Room upsert | `toMetadata()` + `paperDao.upsertAll()` | `PaperMapper.kt`, `PaperRepository.kt` | Met: the Room `papers` table has 83 rows |
 | AC: refresh keeps bookmarks, read state and downloaded paths | Upsert writes only `PaperMetadata` columns | `PaperRepository.refresh()` | Bookmarks: met (tested). Read state and PDF paths: same code path, not tested on device |
-| AC: `suspend` on `Dispatchers.IO`, no jank (StrictMode / slow network) | As above | `PaperRepository.kt` | Code met. StrictMode and a slow-network emulator **not run** |
+| AC: `suspend` on `Dispatchers.IO`, no jank (StrictMode / slow network) | As above | `PaperRepository.kt` | Code met. StrictMode and a slow-network emulator: **not tested, left for #12** |
 | AC: pull-to-refresh triggers a refresh and stops the spinner | `SwipeRefreshLayout` → `viewModel.refresh()`, `isRefreshing` StateFlow | `DiscoverFragment.kt`, `fragment_discover.xml` | Met: a pull sent the GET (`<-- 200`), and the spinner was gone in the next screenshot |
 | AC: airplane mode fails gracefully, cached papers shown | `UnknownHostException` caught | — | Met: same process (no crash), list unchanged, Snackbar shown |
 | AC: script and bin ID documented in README | "Paper data (jsonbin.io)" section, incl. arXiv terms and "Only metadata is hosted" | `README.md` | Met |
-| AC: portrait and landscape, small and large screen | — | — | Portrait + landscape, light + dark on Pixel_4 (1080×2280): met. **Small and large screen emulators not tested** |
+| AC: portrait and landscape, small and large screen | — | — | Portrait + landscape, light + dark on Pixel_4 (1080×2280): met. Small and large screen emulators: **not tested, left for #12** |
 | AC: no network or DB work on the main thread | Room DAO `suspend`/`Flow`, network on IO | — | Met by code review; StrictMode not run |
 
 ### 3. Graded-constraint check
