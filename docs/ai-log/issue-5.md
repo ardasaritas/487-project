@@ -300,7 +300,7 @@ Owner: Arda Sarıtaş · Branch: `issue-5-retrofit`
 > <summary>Background command "python3 tools/arxiv_to_json.py --per-category 12 2&gt;&amp;1 | grep -v '^  '; echo EXIT ${pipestatus[1]}; ls -l tools/papers.json" completed (exit code 0)</summary>
 > </task-notification>
 
-**Result:** Reran `python3 tools/arxiv_to_json.py --per-category 12` once: all 8 categories OK, none skipped, 83 papers in 25 primary categories, 86 KB (under jsonbin's 100 KB). `tools/papers.json` is gitignored and not committed. Next: owner uploads it to jsonbin and puts the bin ID in `ApiConstants.kt`.
+**Result:** Background-task notice that the script run finished; results are logged under Prompt 12.
 
 ## Match report
 
