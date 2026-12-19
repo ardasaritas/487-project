@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filter dialog of Discover (#9): research area and publication date -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/dialog_padding"
+    android:paddingTop="@dimen/screen_padding">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/spinnerArea"
+        android:text="@string/filter_area_title"
+        android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <Spinner
+        android:id="@+id/spinnerArea"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_target" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/item_spacing"
+        android:text="@string/filter_date_title"
+        android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <!-- Shows the chosen dates. Opens the date picker. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDateRange"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/filter_any_date" />
+
+</LinearLayout>

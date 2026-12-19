@@ -4,8 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
+import com.example.paper_tracker_project_487.data.model.DateRange
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
+import com.example.paper_tracker_project_487.data.model.SearchFilter
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
 import com.example.paper_tracker_project_487.worker.SyncScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,8 +17,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -32,25 +32,20 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     val areas: StateFlow<List<ResearchAreaCount>> = repository.observeResearchAreas()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // The selected chip. null means "All". The ViewModel survives a rotation,
-    // so the same chip is still selected afterwards.
-    private val _selectedArea = MutableStateFlow<ResearchArea?>(null)
-    val selectedArea: StateFlow<ResearchArea?> = _selectedArea.asStateFlow()
+    // What the user searches for. The ViewModel survives a rotation, so the filter stays.
+    val filter = MutableStateFlow(SearchFilter())
 
-    // Papers of the selected area, newest first. null means Room has not answered yet (loading).
-    // flatMapLatest: when the chip changes, stop the old Room query and start the new one.
+    // Papers that match the filter, newest first. null means Room has not answered yet (loading).
+    // flatMapLatest: when the filter changes, stop the old Room query and start the new one.
     // WhileSubscribed keeps the query alive for 5 seconds, long enough for a rotation.
     @OptIn(ExperimentalCoroutinesApi::class)
-    val papers: StateFlow<List<PaperEntity>?> =
-        combine(_selectedArea, areas) { selected, areas ->
-            // The codes of the selected area, or null for "All"
-            areas.firstOrNull { it.area == selected }?.codes
+    val papers: StateFlow<List<PaperEntity>?> = filter
+        .flatMapLatest { filter ->
+            // The arXiv codes of the selected area, or null for "All"
+            val codes = areas.value.firstOrNull { it.area == filter.area }?.codes
+            repository.search(filter.text, codes, filter.dates)
         }
-            .distinctUntilChanged()   // only restart the query when the codes really change
-            .flatMapLatest { codes ->
-                if (codes == null) repository.observeAll() else repository.observeByCategories(codes)
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // Time of the last successful sync (pull to refresh or the background worker), null = never
     val lastSyncedAt: StateFlow<Long?> = repository.observeLastSyncedAt()
@@ -69,9 +64,22 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
         refresh()   // load fresh papers when the app starts
     }
 
-    // Called when a chip is tapped; null selects "All"
-    fun selectArea(area: ResearchArea?) {
-        _selectedArea.value = area
+    // copy() keeps the other values of the filter and changes only the one given.
+    // A new value in "filter" starts a new search.
+    fun setText(text: String) {
+        filter.value = filter.value.copy(text = text)
+    }
+
+    fun setArea(area: ResearchArea?) {   // null selects "All"
+        filter.value = filter.value.copy(area = area)
+    }
+
+    fun setDates(dates: DateRange?) {   // null means any date
+        filter.value = filter.value.copy(dates = dates)
+    }
+
+    fun clearFilter() {
+        filter.value = SearchFilter()
     }
 
     // Debug "Sync now": runs the WorkManager job once instead of refreshing here,

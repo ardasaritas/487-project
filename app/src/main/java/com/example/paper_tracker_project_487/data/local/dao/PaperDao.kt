@@ -19,6 +19,24 @@ interface PaperDao {
     @Query("SELECT * FROM papers WHERE primaryCategory IN (:codes) ORDER BY publishedDate DESC")
     fun observeByCategories(codes: List<String>): Flow<List<PaperEntity>>
 
+    // Search and filters (FR-02). LIKE '%cat%' finds "cat" anywhere in the text.
+    // || joins texts in SQL, so '%' || :text || '%' puts the search word between two % signs.
+    // With allAreas = true the research area is not checked.
+    @Query(
+        """
+        SELECT * FROM papers
+        WHERE (title LIKE '%' || :text || '%'
+               OR abstract LIKE '%' || :text || '%'
+               OR authors LIKE '%' || :text || '%')
+          AND (:allAreas = 1 OR primaryCategory IN (:codes))
+          AND publishedDate BETWEEN :fromDate AND :toDate
+        ORDER BY publishedDate DESC
+        """
+    )
+    fun search(
+        text: String, allAreas: Boolean, codes: List<String>, fromDate: Long, toDate: Long
+    ): Flow<List<PaperEntity>>
+
     // How many papers each primary category has, for the chip labels, e.g. "Machine Learning (8)"
     @Query("SELECT primaryCategory, COUNT(*) AS paperCount FROM papers GROUP BY primaryCategory")
     fun observeCategoryCounts(): Flow<List<CategoryCount>>

@@ -7,6 +7,7 @@ import com.example.paper_tracker_project_487.data.local.entity.CollectionWithPap
 import com.example.paper_tracker_project_487.data.local.entity.PaperCollectionCrossRef
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.local.entity.PaperMetadata
+import com.example.paper_tracker_project_487.data.model.DateRange
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.data.model.ViewMode
@@ -37,6 +38,17 @@ class PaperRepository(context: Context) {
 
     fun observeByCategories(codes: List<String>): Flow<List<PaperEntity>> =
         paperDao.observeByCategories(codes)
+
+    // Search by text, research area and publication date. It only reads Room, so it works offline.
+    // codes = null means all areas, dates = null means any date.
+    fun search(text: String, codes: List<String>?, dates: DateRange?): Flow<List<PaperEntity>> =
+        paperDao.search(
+            text = text.trim(),
+            allAreas = codes == null,
+            codes = codes ?: emptyList(),
+            fromDate = dates?.from ?: 0,
+            toDate = dates?.to ?: Long.MAX_VALUE
+        )
 
     // Research areas with their paper counts, biggest first.
     // Codes that map to the same area (only "Other" for now) are added together.

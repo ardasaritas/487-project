@@ -55,4 +55,43 @@ class PaperDaoTest {
             assertEquals("/files/1.pdf", saved.localPdfPath)
         }
     }
+
+    // Search (#9): three papers, each test checks which ids come back
+    private suspend fun search(
+        text: String = "",
+        codes: List<String>? = null,
+        from: Long = 0,
+        to: Long = Long.MAX_VALUE
+    ): List<String> {
+        val dao = database.paperDao()
+        dao.upsertAll(
+            listOf(
+                paper.copy(arxivId = "1", title = "Transformer models", publishedDate = 100),
+                paper.copy(arxivId = "2", abstract = "uses a transformer", publishedDate = 200,
+                    primaryCategory = "cs.CV"),
+                paper.copy(arxivId = "3", authors = listOf("Ada Lovelace"), publishedDate = 300)
+            )
+        )
+        return dao.search(text, codes == null, codes.orEmpty(), from, to)
+            .first().map { it.arxivId }
+    }
+
+    @Test
+    fun search_looksInTitleAbstractAndAuthors_newestFirst() {
+        runBlocking {
+            assertEquals(listOf("2", "1"), search("TRANSFORMER"))
+            assertEquals(listOf("3"), search("lovelace"))
+            assertEquals(emptyList<String>(), search("zzzz"))
+        }
+    }
+
+    @Test
+    fun search_combinesTextAreaAndDates() {
+        runBlocking {
+            assertEquals(listOf("3", "2", "1"), search())
+            assertEquals(listOf("2"), search("transformer", codes = listOf("cs.CV")))
+            assertEquals(listOf("2", "1"), search(from = 100, to = 200))   // both days included
+            assertEquals(emptyList<String>(), search("transformer", listOf("cs.CV"), from = 201))
+        }
+    }
 }

@@ -5,59 +5,151 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
+    <!-- The search field and chips scroll away with the list and come back when the user
+         scrolls up (#9). This leaves enough room for the papers in landscape. -->
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-        <!-- "Last updated 2 hours ago" (#7). Changes when pull to refresh or the background sync finishes. -->
-        <TextView
-            android:id="@+id/tvLastUpdated"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/paper_content_padding"
-            android:paddingTop="@dimen/paper_text_gap"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Last updated 2 hours ago" />
+            android:orientation="vertical"
+            app:layout_scrollFlags="scroll|enterAlways">
 
-        <!-- Research-area chips (#6). They are built in code, because the areas come from Room. -->
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/paper_content_padding"
-            android:scrollbars="none">
-
-            <!-- singleSelection: one area at a time. selectionRequired: "All" or an area is always checked. -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupAreas"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/area_filter_label"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
-        </HorizontalScrollView>
-
-        <!-- Pull down on the list to download the papers again -->
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-            android:id="@+id/swipeRefresh"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerPapers"
+            <!-- "Last updated 2 hours ago" (#7). Changes when pull to refresh or the background sync finishes. -->
+            <TextView
+                android:id="@+id/tvLastUpdated"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/paper_content_padding"
+                android:paddingTop="@dimen/paper_text_gap"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Last updated 2 hours ago" />
+
+            <!-- Search field and filter button (#9) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/paper_content_padding"
+                android:paddingTop="@dimen/paper_text_gap"
+                android:paddingEnd="@dimen/paper_text_gap">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:endIconMode="clear_text"
+                    app:hintEnabled="false"
+                    app:startIconDrawable="@drawable/ic_search">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/searchInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/search_hint"
+                        android:imeOptions="actionDone|flagNoExtractUi"
+                        android:inputType="text"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFilter"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
+                    android:contentDescription="@string/filter_title"
+                    app:icon="@drawable/ic_filter" />
+            </LinearLayout>
+
+            <!-- Active filters (#9). Each chip is shown only while its filter is on. -->
+            <HorizontalScrollView
+                android:id="@+id/rowActiveFilters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:clipToPadding="false"
                 android:paddingHorizontal="@dimen/paper_content_padding"
-                android:paddingBottom="@dimen/paper_item_gap"
-                tools:listitem="@layout/item_paper_list" />
+                android:scrollbars="none"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-    </LinearLayout>
+                <com.google.android.material.chip.ChipGroup
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleLine="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipActiveArea"
+                        style="@style/Widget.Material3.Chip.Input"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="false"
+                        app:closeIconEnabled="true"
+                        tools:text="Machine Learning" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipActiveDate"
+                        style="@style/Widget.Material3.Chip.Input"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="false"
+                        app:closeIconEnabled="true"
+                        tools:text="Dec 1, 2026 – Dec 8, 2026" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipClearAll"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/filter_clear_all" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <!-- Research-area chips (#6). They are built in code, because the areas come from Room. -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="@dimen/paper_content_padding"
+                android:scrollbars="none">
+
+                <!-- singleSelection: one area at a time. selectionRequired: "All" or an area is always checked. -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupAreas"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/area_filter_label"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Pull down on the list to download the papers again -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerPapers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/paper_content_padding"
+            android:paddingBottom="@dimen/paper_item_gap"
+            tools:listitem="@layout/item_paper_list" />
+
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progress"
