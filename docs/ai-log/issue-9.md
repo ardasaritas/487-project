@@ -6,7 +6,7 @@ Owner: Başak Uran · Branch: `issue-9-search`
 
 <!-- Agents: append one block per prompt below, oldest first. Never edit or delete earlier prompts. -->
 
-_Prompts 1-18 were added by the agent: the hook did not run in this session._
+_Prompts 1-19 were added by the agent: the hook did not run in this session._
 
 ### Prompt 1
 
@@ -193,6 +193,16 @@ _Prompts 1-18 were added by the agent: the hook did not run in this session._
 > 9 un ismini sade olarak etiketleme normal bir isim olsun gözükmesin
 
 **Result:** Gave the patch file and the commit message a normal name. No app code changed.
+
+### Prompt 19
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-19 23:34
+
+> git apply build/issue-9-sade.patch bu neydi
+
+**Result:** Explained what a patch file and `git apply` are. No code changed.
 
 ## Match report
 

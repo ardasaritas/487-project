@@ -37,9 +37,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="@dimen/paper_content_padding"
-                android:paddingTop="@dimen/paper_text_gap"
-                android:paddingEnd="@dimen/paper_text_gap">
+                android:paddingHorizontal="@dimen/paper_content_padding"
+                android:paddingTop="@dimen/paper_text_gap">
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
