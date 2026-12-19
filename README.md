@@ -99,14 +99,12 @@ app/src/main/java/com/example/paper_tracker_project_487/
 │   ├── remote/       # Retrofit: API interface, client, DTOs
 │   ├── repository/   # PaperRepository (single entry point for the UI)
 │   ├── prefs/        # Display preferences (list / grid)
-│   ├── files/        # PDF download and delete
 │   └── model/        # Domain models (research areas)
 ├── ui/
-│   ├── papers/       # Discover: paper list
+│   ├── papers/       # Discover: paper list, search and filters
 │   ├── details/      # Paper details
 │   ├── library/      # Bookmarks and collections
 │   ├── downloads/    # Downloaded PDFs
-│   ├── search/       # Search and filters
 │   ├── reader/       # In-app PDF reader
 │   └── common/       # Shared UI pieces
 ├── worker/           # WorkManager background sync
@@ -158,6 +156,10 @@ The script asks the arXiv API for the newest papers in several categories (one r
 | **Işık Dönger** | Stage 1: foundation | Project setup, View Binding, Room database, personal library (swipe and sound), paper list and details, app icon |
 | **Arda Sarıtaş** | Stage 2: data | Retrofit and JSON, research-area classification, WorkManager sync, list / grid views |
 | **Başak Uran** | Stage 3: features and quality | Search and filters, offline PDF reading, reliability, UI polish and device testing report |
+
+### Device testing
+
+Tested devices and results: [`docs/testing-report.md`](docs/testing-report.md).
 
 ### AI usage log
 

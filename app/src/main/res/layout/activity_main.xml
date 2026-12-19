@@ -17,6 +17,7 @@
     <!-- Shown on every tab while there is no internet (#11) -->
     <TextView
         android:id="@+id/tvOffline"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSecondaryContainer"
