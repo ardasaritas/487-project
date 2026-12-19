@@ -1,9 +1,12 @@
 package com.example.paper_tracker_project_487.data.remote
 
 import com.example.paper_tracker_project_487.data.remote.dto.PapersResponse
+import okhttp3.ResponseBody
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Path
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 
 // Retrofit turns this interface into real HTTP code. Each function is one request.
 interface ArxivApi {
@@ -16,4 +19,10 @@ interface ArxivApi {
         @Path("binId") binId: String,
         @Header("X-Bin-Meta") meta: Boolean = false
     ): PapersResponse
+
+    // Downloads a PDF. @Url: the full address, because PDFs are on arxiv.org and not on jsonbin.
+    // ResponseBody: the raw file, no JSON. @Streaming: read it in pieces, not all into memory.
+    @Streaming
+    @GET
+    suspend fun downloadPdf(@Url url: String): ResponseBody
 }

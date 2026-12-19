@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.io.File
 
 // The only class the UI talks to. It hides where the data comes from.
 class PaperRepository(context: Context) {
@@ -83,6 +84,33 @@ class PaperRepository(context: Context) {
     suspend fun setRead(arxivId: String, isRead: Boolean) = paperDao.setRead(arxivId, isRead)
 
     suspend fun setLocalPath(arxivId: String, path: String?) = paperDao.setLocalPath(arxivId, path)
+
+    // Downloaded PDFs (FR-07). The file is saved in the app's own folder, Room keeps only its path.
+    fun observeDownloaded(): Flow<List<PaperEntity>> = paperDao.observeDownloaded()
+
+    // Returns true if the PDF was saved, false if something went wrong (e.g. no internet)
+    suspend fun downloadPdf(paper: PaperEntity): Boolean = withContext(Dispatchers.IO) {
+        // Old arXiv ids contain "/", which is not allowed in a file name
+        val fileName = paper.arxivId.replace("/", "_") + ".pdf"
+        val file = File(appContext.filesDir, fileName)
+        try {
+            val body = api.downloadPdf(paper.pdfUrl)
+            // use { } closes both streams at the end
+            body.byteStream().use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            }
+            paperDao.setLocalPath(paper.arxivId, file.absolutePath)
+            true
+        } catch (e: Exception) {
+            file.delete()   // do not keep a half file
+            false
+        }
+    }
+
+    suspend fun deletePdf(paper: PaperEntity) = withContext(Dispatchers.IO) {
+        File(paper.localPdfPath.orEmpty()).delete()
+        paperDao.setLocalPath(paper.arxivId, null)
+    }
 
     // Collections
     fun observeCollectionsWithPapers(): Flow<List<CollectionWithPapers>> =
