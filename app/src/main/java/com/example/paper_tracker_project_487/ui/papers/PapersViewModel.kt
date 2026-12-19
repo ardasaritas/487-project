@@ -7,21 +7,17 @@ import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.model.DateRange
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
+import com.example.paper_tracker_project_487.data.model.SearchFilter
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
 import com.example.paper_tracker_project_487.worker.SyncScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -36,49 +32,20 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     val areas: StateFlow<List<ResearchAreaCount>> = repository.observeResearchAreas()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // The selected chip. null means "All". The ViewModel survives a rotation,
-    // so the same chip is still selected afterwards.
-    private val _selectedArea = MutableStateFlow<ResearchArea?>(null)
-    val selectedArea: StateFlow<ResearchArea?> = _selectedArea.asStateFlow()
+    // What the user searches for. The ViewModel survives a rotation, so the filter stays.
+    val filter = MutableStateFlow(SearchFilter())
 
-    // The search text, exactly as typed
-    private val _query = MutableStateFlow("")
-    val query: StateFlow<String> = _query.asStateFlow()
-
-    // The publication dates from the filter sheet. null means any date.
-    private val _dateRange = MutableStateFlow<DateRange?>(null)
-    val dateRange: StateFlow<DateRange?> = _dateRange.asStateFlow()
-
-    // true when the list is narrowed, so an empty list means "no match" and not "no papers yet"
-    val isFiltered: Flow<Boolean> = combine(_query, _selectedArea, _dateRange) { text, area, dates ->
-        text.isNotBlank() || area != null || dates != null
-    }
-
-    // The search text for Room. debounce waits until the user stops typing for 300 ms,
-    // so there is one query per word and not one per letter. Clearing the text needs no wait.
-    @OptIn(FlowPreview::class)
-    private val searchText: Flow<String> = _query
-        .map { it.trim() }
-        .debounce { text -> if (text.isEmpty()) 0L else SEARCH_DELAY_MS }
-        .distinctUntilChanged()
-
-    // The arXiv codes of the selected area, or null for "All"
-    private val selectedCodes: Flow<List<String>?> = combine(_selectedArea, areas) { selected, areas ->
-        areas.firstOrNull { it.area == selected }?.codes
-    }.distinctUntilChanged()   // only restart the query when the codes really change
-
-    // Papers that match the search text, area and dates, newest first.
-    // null means Room has not answered yet (loading).
-    // combine: runs again when any of the three filters changes.
-    // flatMapLatest: then stops the old Room query and starts the new one.
+    // Papers that match the filter, newest first. null means Room has not answered yet (loading).
+    // flatMapLatest: when the filter changes, stop the old Room query and start the new one.
     // WhileSubscribed keeps the query alive for 5 seconds, long enough for a rotation.
     @OptIn(ExperimentalCoroutinesApi::class)
-    val papers: StateFlow<List<PaperEntity>?> =
-        combine(searchText, selectedCodes, _dateRange) { text, codes, dates ->
-            repository.search(text, codes, dates)
+    val papers: StateFlow<List<PaperEntity>?> = filter
+        .flatMapLatest { filter ->
+            // The arXiv codes of the selected area, or null for "All"
+            val codes = areas.value.firstOrNull { it.area == filter.area }?.codes
+            repository.search(filter.text, codes, filter.dates)
         }
-            .flatMapLatest { results -> results }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // Time of the last successful sync (pull to refresh or the background worker), null = never
     val lastSyncedAt: StateFlow<Long?> = repository.observeLastSyncedAt()
@@ -97,25 +64,22 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
         refresh()   // load fresh papers when the app starts
     }
 
-    // Called when a chip is tapped; null selects "All"
-    fun selectArea(area: ResearchArea?) {
-        _selectedArea.value = area
+    // copy() keeps the other values of the filter and changes only the one given.
+    // A new value in "filter" starts a new search.
+    fun setText(text: String) {
+        filter.value = filter.value.copy(text = text)
     }
 
-    // Called on every letter typed in the search field
-    fun setQuery(text: String) {
-        _query.value = text
+    fun setArea(area: ResearchArea?) {   // null selects "All"
+        filter.value = filter.value.copy(area = area)
     }
 
-    // Called by the filter sheet; null means any date
-    fun setDateRange(range: DateRange?) {
-        _dateRange.value = range
+    fun setDates(dates: DateRange?) {   // null means any date
+        filter.value = filter.value.copy(dates = dates)
     }
 
-    fun clearFilters() {
-        _query.value = ""
-        _selectedArea.value = null
-        _dateRange.value = null
+    fun clearFilter() {
+        filter.value = SearchFilter()
     }
 
     // Debug "Sync now": runs the WorkManager job once instead of refreshing here,
@@ -133,9 +97,5 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
             _isRefreshing.value = false
             if (result.isFailure) _refreshFailed.send(Unit)
         }
-    }
-
-    private companion object {
-        const val SEARCH_DELAY_MS = 300L
     }
 }

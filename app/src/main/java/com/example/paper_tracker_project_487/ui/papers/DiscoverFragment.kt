@@ -8,6 +8,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import androidx.core.view.MenuProvider
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -21,18 +22,20 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.paper_tracker_project_487.BuildConfig
 import com.example.paper_tracker_project_487.MainActivity
 import com.example.paper_tracker_project_487.R
-import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.model.DateRange
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
+import com.example.paper_tracker_project_487.data.model.SearchFilter
+import com.example.paper_tracker_project_487.databinding.DialogFiltersBinding
 import com.example.paper_tracker_project_487.databinding.FragmentDiscoverBinding
 import com.example.paper_tracker_project_487.databinding.ViewAreaFilterChipBinding
 import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
-import com.example.paper_tracker_project_487.ui.search.FilterBottomSheet
 import com.example.paper_tracker_project_487.util.PaperFormatter
 import com.google.android.material.chip.Chip
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -71,41 +74,50 @@ class DiscoverFragment : Fragment() {
         binding.swipeRefresh.setOnRefreshListener { viewModel.refresh() }
 
         addToolbarActions(binding)
-        addSearchAndFilters(binding)
+
+        // Search and filters (FR-02). Each action changes the filter in the ViewModel,
+        // and the list then updates by itself.
+        binding.searchInput.doAfterTextChanged { text -> viewModel.setText(text.toString()) }
+        binding.btnFilter.setOnClickListener { showFilterDialog() }
+        binding.chipActiveArea.setOnCloseIconClickListener { viewModel.setArea(null) }
+        binding.chipActiveDate.setOnCloseIconClickListener { viewModel.setDates(null) }
+        binding.chipClearAll.setOnClickListener { viewModel.clearFilter() }
 
         // Collect only while the screen is visible
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // combine runs again when the papers, the refresh state or the filters change
+                // combine runs again when either the papers or the refresh state changes
                 launch {
-                    combine(
-                        viewModel.papers, viewModel.isRefreshing, viewModel.isFiltered
-                    ) { papers, refreshing, filtered ->
-                        Triple(papers, refreshing, filtered)
-                    }.collect { (papers, refreshing, filtered) ->
-                        showPapers(binding, adapter, papers, refreshing, filtered)
+                    combine(viewModel.papers, viewModel.isRefreshing) { papers, refreshing ->
+                        papers to refreshing
+                    }.collect { (papers, refreshing) ->
+                        val noPapers = papers != null && papers.isEmpty()
+                        // Big spinner only when there is nothing to show yet
+                        binding.progress.isVisible = papers == null || (noPapers && refreshing)
+                        binding.tvEmpty.isVisible = noPapers && !refreshing
+                        val nothingFiltered = viewModel.filter.value == SearchFilter()
+                        binding.tvEmpty.setText(
+                            if (nothingFiltered) R.string.paper_list_empty
+                            else R.string.search_no_results
+                        )
+                        // Small pull-down spinner while a refresh runs over an existing list
+                        binding.swipeRefresh.isRefreshing = refreshing && !noPapers
+                        adapter.submitList(papers)
                     }
                 }
-                // Active filters as chips, and the search text (changed by "Clear all")
-                launch {
-                    combine(viewModel.selectedArea, viewModel.dateRange) { area, dates ->
-                        area to dates
-                    }.collect { (area, dates) -> showActiveFilters(binding, area, dates) }
-                }
-                launch { viewModel.query.collect { text -> showQuery(binding, text) } }
                 // Toolbar toggle (or the Library tab) changed the mode: switch the layout
                 launch {
                     displayModeViewModel.viewMode.collect { mode ->
                         PaperLayout.apply(binding.recyclerPapers, adapter, mode)
                     }
                 }
+                // Search field and chips: show the current filter
+                launch {
+                    viewModel.filter.collect { filter -> showFilter(binding, filter) }
+                }
                 // Rebuild the chips when the areas or their counts change (e.g. after a refresh)
                 launch {
                     viewModel.areas.collect { areas -> showAreaChips(binding, areas) }
-                }
-                // The area can also change in the filter sheet or with "Clear all"
-                launch {
-                    viewModel.selectedArea.collect { area -> checkAreaChip(binding, area) }
                 }
                 // "Last updated …": new text when a sync saves a new time, and once a minute
                 // so "5 minutes ago" keeps counting while the screen is open
@@ -126,61 +138,69 @@ class DiscoverFragment : Fragment() {
         return binding.root
     }
 
-    // The search field, the filter button and the chips of the active filters (FR-02).
-    // They only tell the ViewModel what changed; the list updates through the papers Flow.
-    private fun addSearchAndFilters(binding: FragmentDiscoverBinding) {
-        binding.searchInput.doAfterTextChanged { text -> viewModel.setQuery(text.toString()) }
-        binding.btnFilter.setOnClickListener {
-            // A fast double tap must not open two sheets
-            if (childFragmentManager.findFragmentByTag(FilterBottomSheet.TAG) == null) {
-                FilterBottomSheet().show(childFragmentManager, FilterBottomSheet.TAG)
+    // Shows the filter on the screen: search text, active filter chips and the selected area chip
+    private fun showFilter(binding: FragmentDiscoverBinding, filter: SearchFilter) {
+        // Only when they differ (e.g. after "Clear all"), so the cursor does not jump while typing
+        if (binding.searchInput.text.toString() != filter.text) {
+            binding.searchInput.setText(filter.text)
+        }
+
+        binding.rowActiveFilters.isVisible = filter.area != null || filter.dates != null
+        binding.chipActiveArea.isVisible = filter.area != null
+        binding.chipActiveDate.isVisible = filter.dates != null
+        if (filter.area != null) binding.chipActiveArea.setText(filter.area.label)
+        if (filter.dates != null) {
+            binding.chipActiveDate.text = PaperFormatter.dateRange(requireContext(), filter.dates)
+        }
+
+        // The area can also change in the dialog, so check its chip in the row above the list
+        for (chip in binding.chipGroupAreas.children) {
+            if (chip.tag == filter.area) (chip as Chip).isChecked = true
+        }
+    }
+
+    // Dialog with a Spinner for the research area and a button for the dates
+    private fun showFilterDialog() {
+        val dialogBinding = DialogFiltersBinding.inflate(layoutInflater)
+        val filter = viewModel.filter.value
+        val areas = viewModel.areas.value.map { it.area }
+
+        // Spinner: "All" first, then the area names. So area number i is at position i + 1.
+        val names = listOf(getString(R.string.area_all)) + areas.map { getString(it.label) }
+        val spinnerAdapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, names)
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        dialogBinding.spinnerArea.adapter = spinnerAdapter
+        dialogBinding.spinnerArea.setSelection(areas.indexOf(filter.area) + 1)
+
+        var dates = filter.dates   // changes when the user picks other dates
+        if (filter.dates != null) {
+            dialogBinding.btnDateRange.text =
+                PaperFormatter.dateRange(requireContext(), filter.dates)
+        }
+        dialogBinding.btnDateRange.setOnClickListener {
+            val picker = MaterialDatePicker.Builder.dateRangePicker()
+                .setTitleText(R.string.filter_date_title)
+                .build()
+            picker.addOnPositiveButtonClickListener { days ->
+                // First and last day as midnight UTC, the same form as publishedDate in Room
+                val chosen = DateRange(days.first, days.second)
+                dates = chosen
+                dialogBinding.btnDateRange.text = PaperFormatter.dateRange(requireContext(), chosen)
             }
+            picker.show(childFragmentManager, "datePicker")
         }
-        binding.chipActiveArea.setOnCloseIconClickListener { viewModel.selectArea(null) }
-        binding.chipActiveDate.setOnCloseIconClickListener { viewModel.setDateRange(null) }
-        binding.chipClearAll.setOnClickListener { viewModel.clearFilters() }
-    }
 
-    // Shows the list, the big spinner or the empty message
-    private fun showPapers(
-        binding: FragmentDiscoverBinding,
-        adapter: PaperAdapter,
-        papers: List<PaperEntity>?,
-        refreshing: Boolean,
-        filtered: Boolean
-    ) {
-        val noPapers = papers != null && papers.isEmpty()
-        // Big spinner only when there is nothing to show yet
-        val firstLoad = papers == null || (noPapers && refreshing && !filtered)
-        binding.progress.isVisible = firstLoad
-        binding.tvEmpty.isVisible = noPapers && !firstLoad
-        binding.tvEmpty.setText(if (filtered) R.string.search_no_results else R.string.paper_list_empty)
-        // Small pull-down spinner while a refresh runs over an existing list
-        binding.swipeRefresh.isRefreshing = refreshing && !firstLoad
-        adapter.submitList(papers)
-    }
-
-    // One closable chip per active filter. The row is hidden when there is none.
-    private fun showActiveFilters(
-        binding: FragmentDiscoverBinding,
-        area: ResearchArea?,
-        dates: DateRange?
-    ) {
-        binding.rowActiveFilters.isVisible = area != null || dates != null
-        binding.chipActiveArea.isVisible = area != null
-        if (area != null) binding.chipActiveArea.setText(area.label)
-        binding.chipActiveDate.isVisible = dates != null
-        if (dates != null) {
-            binding.chipActiveDate.text = PaperFormatter.dateRange(requireContext(), dates)
-        }
-    }
-
-    // Puts the ViewModel's text into the field, e.g. after "Clear all" or coming back to this tab.
-    // While typing both are already equal, so the cursor does not move.
-    private fun showQuery(binding: FragmentDiscoverBinding, text: String) {
-        if (binding.searchInput.text.toString() == text) return
-        binding.searchInput.setText(text)
-        binding.searchInput.setSelection(text.length)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.filter_title)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.filter_apply) { _, _ ->
+                val position = dialogBinding.spinnerArea.selectedItemPosition
+                viewModel.setArea(if (position <= 0) null else areas[position - 1])
+                viewModel.setDates(dates)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     // Adds the Discover actions to the shared toolbar in MainActivity. Passing viewLifecycleOwner
@@ -215,11 +235,11 @@ class DiscoverFragment : Fragment() {
     // tapped; the list then updates through the papers Flow.
     private fun showAreaChips(binding: FragmentDiscoverBinding, areas: List<ResearchAreaCount>) {
         // If the selected area has no papers any more (after a refresh), go back to "All"
-        val selected = viewModel.selectedArea.value
+        val selected = viewModel.filter.value.area
         if (selected != null && areas.isNotEmpty() && areas.none { it.area == selected }) {
-            viewModel.selectArea(null)
+            viewModel.setArea(null)
         }
-        val checked = viewModel.selectedArea.value
+        val checked = viewModel.filter.value.area
 
         binding.chipGroupAreas.removeAllViews()
         val total = areas.sumOf { it.paperCount }
@@ -229,13 +249,6 @@ class DiscoverFragment : Fragment() {
                 binding, getString(item.area.label), item.paperCount,
                 area = item.area, isChecked = item.area == checked
             )
-        }
-    }
-
-    // Checks the chip of this area. The ChipGroup unchecks the old one (singleSelection).
-    private fun checkAreaChip(binding: FragmentDiscoverBinding, area: ResearchArea?) {
-        for (chip in binding.chipGroupAreas.children) {
-            if (chip.tag == area) (chip as Chip).isChecked = true
         }
     }
 
@@ -252,6 +265,6 @@ class DiscoverFragment : Fragment() {
         // Add first, then check: the ChipGroup then unchecks the others (singleSelection)
         binding.chipGroupAreas.addView(chip)
         chip.isChecked = isChecked
-        chip.setOnClickListener { viewModel.selectArea(area) }
+        chip.setOnClickListener { viewModel.setArea(area) }
     }
 }

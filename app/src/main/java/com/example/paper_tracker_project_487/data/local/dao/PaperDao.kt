@@ -19,28 +19,22 @@ interface PaperDao {
     @Query("SELECT * FROM papers WHERE primaryCategory IN (:codes) ORDER BY publishedDate DESC")
     fun observeByCategories(codes: List<String>): Flow<List<PaperEntity>>
 
-    // Search and filters (FR-02) in one query. Every filter is optional:
-    // an empty search text gives the pattern "%%" (matches all), anyArea = true skips the area check,
-    // and a null date skips that date check.
-    // ESCAPE '!': a % or _ typed by the user is a normal character (see likePattern).
+    // Search and filters (FR-02). LIKE '%cat%' finds "cat" anywhere in the text.
+    // || joins texts in SQL, so '%' || :text || '%' puts the search word between two % signs.
+    // With allAreas = true the research area is not checked.
     @Query(
         """
         SELECT * FROM papers
-        WHERE (title LIKE :pattern ESCAPE '!'
-               OR abstract LIKE :pattern ESCAPE '!'
-               OR authors LIKE :pattern ESCAPE '!')
-          AND (:anyArea = 1 OR primaryCategory IN (:codes))
-          AND (:fromDate IS NULL OR publishedDate >= :fromDate)
-          AND (:toDate IS NULL OR publishedDate <= :toDate)
+        WHERE (title LIKE '%' || :text || '%'
+               OR abstract LIKE '%' || :text || '%'
+               OR authors LIKE '%' || :text || '%')
+          AND (:allAreas = 1 OR primaryCategory IN (:codes))
+          AND publishedDate BETWEEN :fromDate AND :toDate
         ORDER BY publishedDate DESC
         """
     )
     fun search(
-        pattern: String,
-        anyArea: Boolean,
-        codes: List<String>,
-        fromDate: Long?,
-        toDate: Long?
+        text: String, allAreas: Boolean, codes: List<String>, fromDate: Long, toDate: Long
     ): Flow<List<PaperEntity>>
 
     // How many papers each primary category has, for the chip labels, e.g. "Machine Learning (8)"

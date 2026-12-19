@@ -47,7 +47,7 @@
     <string name="filter_any_date">Any date</string>
     <string name="filter_date_range">%1$s – %2$s</string>
     <string name="filter_clear_all">Clear all</string>
-    <string name="filter_done">Done</string>
+    <string name="filter_apply">Apply</string>
 
     <!-- List / grid toggle (#8) -->
     <string name="view_mode_show_grid">Show as grid</string>

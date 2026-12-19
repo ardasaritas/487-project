@@ -6,7 +6,7 @@ Owner: Başak Uran · Branch: `issue-9-search`
 
 <!-- Agents: append one block per prompt below, oldest first. Never edit or delete earlier prompts. -->
 
-_Prompts 1-16 were added by the agent: the hook did not run in this session._
+_Prompts 1-18 were added by the agent: the hook did not run in this session._
 
 ### Prompt 1
 
@@ -174,32 +174,61 @@ _Prompts 1-16 were added by the agent: the hook did not run in this session._
 
 **Result:** The owner confirmed on the emulator that the filters work. Updated the match report.
 
+### Prompt 17
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-19 23:30
+
+> evet 9 u da derin scopeuna göre ve kodu simple anlaşılır student project seviyesinde düzenle.
+
+**Result:** Simplified the branch to fit the syllabus. One `SearchFilter` object replaces the separate flows, `debounce` and `combine`. A dialog with a Spinner replaces the bottom sheet. Removed `FilterBottomSheet`, `LikePattern` and its test. Owner: build and test again.
+
+### Prompt 18
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-19 23:34
+
+> 9 un ismini sade olarak etiketleme normal bir isim olsun gözükmesin
+
+**Result:** Gave the patch file and the commit message a normal name. No app code changed.
+
 ## Match report
 
 _Last updated 2026-12-19, branch `issue-9-search`._
 
 ### 1. Lecture / lab match
 
-- Only **Lab Guide 1** (Kotlin basics) was available to the agent. What matches: functions with default parameters, nullable types and `if` expressions.
-- Room, RecyclerView, dialog and chip code follows the code already in this repo (#2, #3, #6). **Still to compare** with the Room and dialog lab guides.
+The agent had the syllabus and Lab Guide 1, not the other lab guides, so this compares topics and not code.
+
+| Course topic (syllabus) | Where it is used |
+|---|---|
+| Week 4, 8: Edit Text, Spinner | search field, research area in the filter dialog |
+| Week 5: event handling | text change and click listeners in `DiscoverFragment` |
+| Week 6: dialog, View Binding | `showFilterDialog()` with `DialogFiltersBinding` |
+| Week 10-11: database | `PaperDao.search` |
+
+Not in the syllabus by name: ViewModel, `StateFlow` and `flatMapLatest`. They were already in `PapersViewModel` (#5, #6).
 
 ### 2. Requirements match
 
 | Requirement | How this change satisfies it | Where (file) |
 |---|---|---|
-| FR-02 / AC: search title, abstract or author, ~300 ms debounce | `LIKE` on three columns; `debounce` on the text | `PaperDao.kt`, `LikePattern.kt`, `PapersViewModel.kt` |
-| AC: sheet with category and date range | `BottomSheetDialogFragment`, area chips, `MaterialDatePicker` | `ui/search/FilterBottomSheet.kt` |
-| AC: filters combine | One query with `AND`; `combine` of three flows | `PaperDao.kt`, `PapersViewModel.kt` |
+| FR-02 / AC: search title, abstract or author | `LIKE` on three columns | `PaperDao.kt` |
+| AC: ~300 ms debounce | **Left out on purpose** to keep the code simple. Each letter searches the papers saved on the phone (83 now) | `PapersViewModel.kt` |
+| AC: pick a category and a date range | Dialog (not a sheet) with Spinner and `MaterialDatePicker` | `DiscoverFragment.kt`, `dialog_filters.xml` |
+| AC: filters combine | One query with `AND` | `PaperDao.kt` |
 | AC: active filters as chips, cleared one by one or all | Two closable chips and "Clear all". The search text has its own clear icon | `fragment_discover.xml`, `DiscoverFragment.kt` |
 | AC: works in airplane mode | Only Room is read | `PaperRepository.search` |
-| AC: empty state | "No papers match your search…" | `DiscoverFragment.showPapers` |
-| AC: survives rotation | State is in the activity's ViewModel; the date picker listener is added again | `PapersViewModel.kt`, `FilterBottomSheet.kt` |
+| AC: empty state | "No papers match your search…" | `DiscoverFragment.kt` |
+| AC: survives rotation | The filter is in the ViewModel. An open filter dialog closes on rotation | `PapersViewModel.kt` |
 | NFR-04: nothing on the main thread | Room runs `Flow` queries on its own threads | `PaperDao.kt` |
 | AC: portrait / landscape / small and large screen | **Not tested yet** | n/a |
 
 Different from the issue text: the search field is above the list, not in the toolbar, because `MainActivity` rebuilds the toolbar menu and that would close an open search.
 
-Code of other stages that changed: `PapersViewModel`, `DiscoverFragment` and `fragment_discover.xml` (#4-#7). The header now scrolls away with the list. `PaperDao.observeAll` and `observeByCategories` stay, but Discover uses `search` instead.
+Code of other stages that changed: `PapersViewModel`, `DiscoverFragment` and `fragment_discover.xml` (#4-#7). The header scrolls away with the list. `PaperDao.observeAll` and `observeByCategories` stay, but Discover uses `search` instead.
 
 ### 3. Graded-constraint check
 
@@ -207,43 +236,43 @@ Code of other stages that changed: `PapersViewModel`, `DiscoverFragment` and `fr
 
 ### 4. Build and test status
 
-- Build: **BUILD SUCCESSFUL** in Android Studio on Başak's Mac (2026-12-19 23:05).
+- Build and emulator: **not run yet** for this version. The earlier version was built and its filters were tested by Başak.
 - Checked by the agent: the SQL on a SQLite database with three sample papers, Kotlin syntax (no type check), XML files and resource names.
-- `LikePatternTest` and the new `PaperDaoTest` tests: written, **not run**.
-- Emulator: Başak confirmed that the filters work (2026-12-19 23:13). Rotation, landscape, large screen and airplane mode are **not confirmed yet**.
+- `PaperDaoTest`: updated, **not run**.
 
 ## What I must be able to explain in the demo
 
 ### How it works
-- Typing calls `PapersViewModel.setQuery()`. `debounce` waits until there is no new letter for 300 ms.
-- The filter sheet uses the same ViewModel (`activityViewModels`) and sets the area and the dates.
-- `combine` joins the text, the area codes and the dates. `flatMapLatest` stops the old Room query and starts a new one.
-- `PaperDao.search` filters in SQL and returns a `Flow`, so the list also updates after a sync.
+1. The ViewModel has one `SearchFilter` with the text, the area and the dates.
+2. Typing, the dialog and the chips only change this object, e.g. `setText()` uses `copy(text = ...)`.
+3. When it changes, `flatMapLatest` starts a new Room query with the new values.
+4. `PaperDao.search` finds the papers in SQL, and the list on the screen updates.
+5. `showFilter()` shows the same filter as text and chips.
 
 ### Key files
+- `data/model/SearchFilter.kt` and `DateRange.kt`: what the user chose.
 - `data/local/dao/PaperDao.kt`: the `search` query.
-- `data/local/LikePattern.kt`: "vision" becomes "%vision%"; escapes `%` and `_`.
-- `data/model/DateRange.kt`: first and last day.
-- `ui/papers/PapersViewModel.kt`: filter state and the `papers` flow.
-- `ui/papers/DiscoverFragment.kt`: search field, active chips, empty message.
-- `ui/search/FilterBottomSheet.kt`: area chips and the date picker.
+- `ui/papers/PapersViewModel.kt`: keeps the filter and runs the search.
+- `ui/papers/DiscoverFragment.kt`: search field, filter dialog and chips.
+- `res/layout/dialog_filters.xml`: the dialog layout.
 
 ### Likely instructor questions (with short answers)
-- **Q:** What does `LIKE '%vision%'` do?
-  **A:** `%` stands for any text, so it finds "vision" anywhere. `LIKE` ignores upper and lower case for English letters.
-- **Q:** How can a filter be optional in one query?
-  **A:** `:fromDate IS NULL OR publishedDate >= :fromDate`. When the date is null the first part is true, so the filter does nothing.
-- **Q:** Why `debounce`?
-  **A:** Without it every letter starts a database query. With it there is one query after a 300 ms pause.
-- **Q:** `combine` and `flatMapLatest`?
-  **A:** `combine` gives a new value when any filter changes. `flatMapLatest` switches to the new query and cancels the old one, so old results cannot arrive late.
-- **Q:** How are dates stored and compared?
-  **A:** As milliseconds at midnight UTC. `MaterialDatePicker` returns the same form, so they are compared directly and both days are included.
+- **Q:** What does `LIKE '%' || :text || '%'` do?
+  **A:** `||` joins texts, so "vision" becomes `%vision%`. `%` means any text, so the word can be anywhere. Upper and lower case do not matter for English letters.
+- **Q:** What happens when the search field is empty?
+  **A:** The pattern is `%%`, which matches every paper.
+- **Q:** How do the three filters work together?
+  **A:** They are joined with `AND`, so a paper must match all of them.
+- **Q:** How can the user choose no date?
+  **A:** Then we search from 0 to `Long.MAX_VALUE`, which includes every date.
 - **Q:** Why do the filters survive a rotation?
-  **A:** The ViewModel is not destroyed when the Activity is recreated.
-- **Q:** Why does search work offline?
-  **A:** It only reads the papers saved in Room.
+  **A:** The Activity is created again, but the ViewModel is not destroyed.
+- **Q:** Why `position - 1` for the Spinner?
+  **A:** Position 0 is "All", so the first area is at position 1.
+- **Q:** What does `flatMapLatest` do?
+  **A:** When the filter changes, it stops listening to the old query and starts the new one.
 
 ### Live change I could make on request
-- Also search by arXiv ID: add `OR arxivId LIKE :pattern ESCAPE '!'` inside the first brackets of `PaperDao.search`.
-- Change the waiting time: `SEARCH_DELAY_MS` in `PapersViewModel`.
+- Also search by arXiv ID: add `OR arxivId LIKE '%' || :text || '%'` inside the first brackets of `PaperDao.search`.
+- Oldest papers first: change `DESC` to `ASC` in `PaperDao.search`.
+- Search only in titles: remove the two `OR` lines in `PaperDao.search`.

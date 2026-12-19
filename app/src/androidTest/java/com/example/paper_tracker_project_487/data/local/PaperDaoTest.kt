@@ -60,8 +60,8 @@ class PaperDaoTest {
     private suspend fun search(
         text: String = "",
         codes: List<String>? = null,
-        from: Long? = null,
-        to: Long? = null
+        from: Long = 0,
+        to: Long = Long.MAX_VALUE
     ): List<String> {
         val dao = database.paperDao()
         dao.upsertAll(
@@ -72,7 +72,7 @@ class PaperDaoTest {
                 paper.copy(arxivId = "3", authors = listOf("Ada Lovelace"), publishedDate = 300)
             )
         )
-        return dao.search(likePattern(text), codes == null, codes.orEmpty(), from, to)
+        return dao.search(text, codes == null, codes.orEmpty(), from, to)
             .first().map { it.arxivId }
     }
 
@@ -82,7 +82,6 @@ class PaperDaoTest {
             assertEquals(listOf("2", "1"), search("TRANSFORMER"))
             assertEquals(listOf("3"), search("lovelace"))
             assertEquals(emptyList<String>(), search("zzzz"))
-            assertEquals(emptyList<String>(), search("%"))   // a typed % is not a wildcard
         }
     }
 
