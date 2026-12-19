@@ -38,6 +38,17 @@
     <string name="refresh_failed">Could not load new papers. Showing saved papers.</string>
     <string name="retry">Retry</string>
 
+    <!-- Search and filters (#9) -->
+    <string name="search_hint">Search papers</string>
+    <string name="search_no_results">No papers match your search. Try other words or clear a filter.</string>
+    <string name="filter_title">Filters</string>
+    <string name="filter_area_title">Research area</string>
+    <string name="filter_date_title">Publication date</string>
+    <string name="filter_any_date">Any date</string>
+    <string name="filter_date_range">%1$s – %2$s</string>
+    <string name="filter_clear_all">Clear all</string>
+    <string name="filter_done">Done</string>
+
     <!-- List / grid toggle (#8) -->
     <string name="view_mode_show_grid">Show as grid</string>
     <string name="view_mode_show_list">Show as list</string>

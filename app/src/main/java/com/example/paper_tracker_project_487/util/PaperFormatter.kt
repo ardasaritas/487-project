@@ -3,6 +3,7 @@ package com.example.paper_tracker_project_487.util
 import android.content.Context
 import android.text.format.DateUtils
 import com.example.paper_tracker_project_487.R
+import com.example.paper_tracker_project_487.data.model.DateRange
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -19,6 +20,11 @@ object PaperFormatter {
             .atZone(ZoneOffset.UTC)
             .toLocalDate()
             .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+    // "Dec 1, 2026 – Dec 8, 2026", or one date when both days are the same
+    fun dateRange(context: Context, range: DateRange): String =
+        if (range.from == range.to) date(range.from)
+        else context.getString(R.string.filter_date_range, date(range.from), date(range.to))
 
     // "Last updated 2 hours ago", "Last updated just now" or "Not updated yet"
     fun lastUpdated(context: Context, syncedAt: Long?, now: Long): String {
