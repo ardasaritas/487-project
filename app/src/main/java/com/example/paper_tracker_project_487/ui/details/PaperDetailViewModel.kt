@@ -7,10 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
 import com.example.paper_tracker_project_487.util.SoundPlayer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
+
+enum class DownloadStatus { IDLE, DOWNLOADING, FAILED }
 
 // SavedStateHandle is filled with the Intent extras of the Activity
 class PaperDetailViewModel(
@@ -35,6 +38,21 @@ class PaperDetailViewModel(
 
     fun setRead(isRead: Boolean) {
         viewModelScope.launch { repository.setRead(arxivId, isRead) }
+    }
+
+    // What the Download button shows
+    val downloadStatus = MutableStateFlow(DownloadStatus.IDLE)
+
+    fun downloadPdf(paper: PaperEntity) {
+        downloadStatus.value = DownloadStatus.DOWNLOADING
+        viewModelScope.launch {
+            val saved = repository.downloadPdf(paper)
+            downloadStatus.value = if (saved) DownloadStatus.IDLE else DownloadStatus.FAILED
+        }
+    }
+
+    fun deletePdf(paper: PaperEntity) {
+        viewModelScope.launch { repository.deletePdf(paper) }
     }
 
     override fun onCleared() {

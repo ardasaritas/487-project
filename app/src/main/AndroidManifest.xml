@@ -33,6 +33,9 @@
         <activity
             android:name=".ui.library.CollectionActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.reader.PdfReaderActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

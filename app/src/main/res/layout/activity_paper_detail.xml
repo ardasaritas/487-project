@@ -150,6 +150,31 @@
                     android:layout_height="wrap_content"
                     android:text="@string/detail_open_pdf" />
 
+                <!-- Offline PDF (#10): either Download, or Read offline and Delete -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDownload"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pdf_download"
+                    app:icon="@drawable/ic_downloads" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReadOffline"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pdf_read_offline"
+                    app:icon="@drawable/ic_downloads" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeletePdf"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pdf_delete"
+                    app:icon="@drawable/ic_delete" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBookmark"
                     style="?attr/materialButtonOutlinedStyle"
@@ -173,6 +198,15 @@
                     android:text="@string/detail_share"
                     app:icon="@drawable/ic_share" />
             </com.google.android.material.chip.ChipGroup>
+
+            <!-- Moves while the PDF is downloading -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/downloadProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/paper_item_gap"
+                android:indeterminate="true"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="wrap_content"

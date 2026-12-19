@@ -67,6 +67,17 @@
     <string name="detail_share_text">%1$s\n%2$s</string>
     <string name="detail_no_app">No app can open this link.</string>
 
+    <!-- Offline PDFs (#10) -->
+    <string name="pdf_download">Download PDF</string>
+    <string name="pdf_downloading">Downloading…</string>
+    <string name="pdf_download_failed">Download failed. Try again</string>
+    <string name="pdf_read_offline">Read offline</string>
+    <string name="pdf_delete">Delete download</string>
+    <string name="pdf_delete_title">Delete this download?</string>
+    <string name="pdf_missing">The file is missing. Download it again.</string>
+    <string name="pdf_page">Page %1$d of %2$d</string>
+    <string name="pdf_open_error">This PDF could not be opened. Delete it and download it again.</string>
+
     <!-- Bookmarking, read state and collections on paper rows (#3) -->
     <string name="paper_options">Paper options</string>
     <string name="add_to_collection">Add to collection</string>
