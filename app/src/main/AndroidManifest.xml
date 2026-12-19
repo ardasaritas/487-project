@@ -4,6 +4,8 @@
 
     <!-- Needed by Retrofit to download the paper list from jsonbin.io -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Needed by NetworkMonitor to know if the phone is online -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- PaperTrackerApp schedules the background sync (WorkManager) once per app start -->
     <application

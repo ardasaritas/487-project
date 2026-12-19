@@ -14,6 +14,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.databinding.FragmentDownloadsBinding
+import com.example.paper_tracker_project_487.ui.common.hide
+import com.example.paper_tracker_project_487.ui.common.showMessage
 import com.example.paper_tracker_project_487.ui.reader.PdfReaderActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -41,7 +43,9 @@ class DownloadsFragment : Fragment(), DownloadAdapter.DownloadClickListener {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.papers.collect { papers ->
                     adapter.setData(papers)
-                    binding.tvMessage.isVisible = papers.isEmpty()
+                    binding.progress.isVisible = false
+                    if (papers.isEmpty()) binding.stateView.showMessage(R.string.placeholder_downloads)
+                    else binding.stateView.hide()
                 }
             }
         }

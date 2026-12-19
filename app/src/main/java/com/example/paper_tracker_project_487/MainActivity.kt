@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
@@ -21,6 +22,8 @@ import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.downloads.DownloadsFragment
 import com.example.paper_tracker_project_487.ui.library.LibraryFragment
 import com.example.paper_tracker_project_487.ui.papers.DiscoverFragment
+import com.example.paper_tracker_project_487.ui.papers.PapersViewModel
+import com.example.paper_tracker_project_487.util.NetworkMonitor
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -29,6 +32,12 @@ class MainActivity : AppCompatActivity() {
 
     // List / grid choice (#8). The paper fragments get this same instance with activityViewModels().
     private val displayModeViewModel: DisplayModeViewModel by viewModels()
+
+    // The same object as in DiscoverFragment, which gets it with activityViewModels()
+    private val papersViewModel: PapersViewModel by viewModels()
+
+    private lateinit var networkMonitor: NetworkMonitor
+    private var wasOffline = false
 
     // The tab on screen, so the toggle is only shown on tabs that have a paper list
     private var currentTabId = R.id.tabDiscover
@@ -63,11 +72,30 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigation.setOnItemReselectedListener { }
 
         addViewModeToggle()
+        networkMonitor = NetworkMonitor(this) { isOnline -> onNetworkChange(isOnline) }
 
         // After a rotation the FragmentManager restores the fragment by itself
         if (savedInstanceState == null) {
             showFragment(DiscoverFragment())
         }
+    }
+
+    // Listen to the network only while the app is on screen
+    override fun onStart() {
+        super.onStart()
+        networkMonitor.start()
+    }
+
+    override fun onStop() {
+        networkMonitor.stop()
+        super.onStop()
+    }
+
+    // Shows or hides the offline banner. When the internet comes back, loads new papers.
+    private fun onNetworkChange(isOnline: Boolean) {
+        binding.tvOffline.isVisible = !isOnline
+        if (isOnline && wasOffline) papersViewModel.refresh()
+        wasOffline = !isOnline
     }
 
     // The toolbar title is not saved by the system, so set it again after a rotation

@@ -14,6 +14,19 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/tab_discover" />
 
+    <!-- Shown on every tab while there is no internet (#11) -->
+    <TextView
+        android:id="@+id/tvOffline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSecondaryContainer"
+        android:gravity="center"
+        android:padding="@dimen/item_spacing"
+        android:text="@string/offline_banner"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        android:visibility="gone" />
+
     <!-- The selected tab's fragment is shown here -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"

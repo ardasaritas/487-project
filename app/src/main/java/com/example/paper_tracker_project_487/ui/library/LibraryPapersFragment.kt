@@ -19,6 +19,8 @@ import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
 import com.example.paper_tracker_project_487.ui.common.UiState
+import com.example.paper_tracker_project_487.ui.common.hide
+import com.example.paper_tracker_project_487.ui.common.showMessage
 import com.example.paper_tracker_project_487.ui.papers.PaperAdapter
 import com.example.paper_tracker_project_487.ui.papers.PaperLayout
 import kotlinx.coroutines.launch
@@ -57,19 +59,20 @@ class LibraryPapersFragment : Fragment() {
                 }
                 viewModel.papers.collect { state ->
                     binding.progress.isVisible = state is UiState.Loading
-                    binding.tvMessage.isVisible =
-                        state is UiState.Empty || state is UiState.Error
                     when (state) {
-                        is UiState.Success -> adapter.submitList(state.data)
+                        is UiState.Success -> {
+                            adapter.submitList(state.data)
+                            binding.stateView.hide()
+                        }
                         UiState.Empty -> {
                             adapter.submitList(emptyList())
-                            binding.tvMessage.setText(
+                            binding.stateView.showMessage(
                                 if (viewModel.collectionId == null) R.string.placeholder_library
                                 else R.string.collection_papers_empty
                             )
                         }
-                        UiState.Error -> binding.tvMessage.setText(R.string.library_error)
-                        UiState.Loading -> Unit
+                        UiState.Error -> binding.stateView.showMessage(R.string.library_error)
+                        UiState.Loading -> binding.stateView.hide()
                     }
                 }
             }

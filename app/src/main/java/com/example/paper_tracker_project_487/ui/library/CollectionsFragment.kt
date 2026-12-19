@@ -16,6 +16,8 @@ import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.local.entity.CollectionWithPapers
 import com.example.paper_tracker_project_487.databinding.FragmentCollectionsBinding
 import com.example.paper_tracker_project_487.ui.common.UiState
+import com.example.paper_tracker_project_487.ui.common.hide
+import com.example.paper_tracker_project_487.ui.common.showMessage
 import kotlinx.coroutines.launch
 
 class CollectionsFragment : Fragment() {
@@ -60,16 +62,18 @@ class CollectionsFragment : Fragment() {
     private fun render(state: UiState<List<CollectionWithPapers>>) {
         binding.loading.isVisible = state is UiState.Loading
         binding.collectionList.isVisible = state is UiState.Success
-        binding.message.isVisible = state is UiState.Empty || state is UiState.Error
 
         when (state) {
-            is UiState.Success -> adapter.submitList(state.data)
+            is UiState.Success -> {
+                adapter.submitList(state.data)
+                binding.stateView.hide()
+            }
             UiState.Empty -> {
                 adapter.submitList(emptyList())
-                binding.message.setText(R.string.collections_empty)
+                binding.stateView.showMessage(R.string.collections_empty)
             }
-            UiState.Error -> binding.message.setText(R.string.collections_error)
-            UiState.Loading -> Unit
+            UiState.Error -> binding.stateView.showMessage(R.string.collections_error)
+            UiState.Loading -> binding.stateView.hide()
         }
     }
 

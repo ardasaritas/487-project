@@ -3,6 +3,7 @@ package com.example.paper_tracker_project_487.ui.papers
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.paper_tracker_project_487.R
 import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.model.DateRange
 import com.example.paper_tracker_project_487.data.model.ResearchArea
@@ -11,16 +12,15 @@ import com.example.paper_tracker_project_487.data.model.SearchFilter
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
 import com.example.paper_tracker_project_487.worker.SyncScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 // Shared by the Activity (see DiscoverFragment), so init runs once per app start
 // and not every time the user comes back to the Discover tab.
@@ -55,10 +55,8 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-    // One-time "refresh failed" events. A Channel delivers each event once,
-    // so the Snackbar is not shown again after a rotation.
-    private val _refreshFailed = Channel<Unit>(Channel.CONFLATED)
-    val refreshFailed: Flow<Unit> = _refreshFailed.receiveAsFlow()
+    // The message (string resource) of the last failed refresh, null when there is no error
+    val refreshError = MutableStateFlow<Int?>(null)
 
     init {
         refresh()   // load fresh papers when the app starts
@@ -91,11 +89,20 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
     fun refresh() {
         if (_isRefreshing.value) return   // a refresh is already running
         _isRefreshing.value = true
+        refreshError.value = null
         viewModelScope.launch {
             // The repository switches to Dispatchers.IO, so the main thread never waits
             val result = repository.refresh()
+            val error = result.exceptionOrNull()
+            if (error != null) refreshError.value = errorMessage(error)
             _isRefreshing.value = false
-            if (result.isFailure) _refreshFailed.send(Unit)
         }
+    }
+
+    // Turns the exception into a text the user understands
+    private fun errorMessage(error: Throwable): Int = when (error) {
+        is IOException -> R.string.error_no_internet     // no connection or too slow
+        is HttpException -> R.string.error_server        // the server answered 4xx or 5xx
+        else -> R.string.error_data                      // the JSON is not in our format
     }
 }

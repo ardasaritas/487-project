@@ -13,15 +13,19 @@
         android:paddingBottom="@dimen/paper_item_gap"
         tools:listitem="@layout/item_download" />
 
-    <TextView
-        android:id="@+id/tvMessage"
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:padding="@dimen/screen_padding"
-        android:text="@string/placeholder_downloads"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:indeterminate="true" />
+
+    <include
+        android:id="@+id/stateView"
+        layout="@layout/view_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:visibility="gone" />
 
 </FrameLayout>

@@ -7,6 +7,8 @@
     <dimen name="fab_clearance">88dp</dimen>
 
 
+    <dimen name="state_icon">64dp</dimen>
+
     <!-- Paper list and details (#4) -->
     <dimen name="paper_content_padding">16dp</dimen>
     <dimen name="paper_card_padding">16dp</dimen>

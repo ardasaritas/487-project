@@ -32,6 +32,8 @@ import com.example.paper_tracker_project_487.databinding.ViewAreaFilterChipBindi
 import com.example.paper_tracker_project_487.ui.common.DisplayModeViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperActionsViewModel
 import com.example.paper_tracker_project_487.ui.common.PaperListActions
+import com.example.paper_tracker_project_487.ui.common.hide
+import com.example.paper_tracker_project_487.ui.common.showMessage
 import com.example.paper_tracker_project_487.util.PaperFormatter
 import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -94,12 +96,8 @@ class DiscoverFragment : Fragment() {
                         val noPapers = papers != null && papers.isEmpty()
                         // Big spinner only when there is nothing to show yet
                         binding.progress.isVisible = papers == null || (noPapers && refreshing)
-                        binding.tvEmpty.isVisible = noPapers && !refreshing
-                        val nothingFiltered = viewModel.filter.value == SearchFilter()
-                        binding.tvEmpty.setText(
-                            if (nothingFiltered) R.string.paper_list_empty
-                            else R.string.search_no_results
-                        )
+                        if (noPapers && !refreshing) showEmptyState(binding)
+                        else binding.stateView.hide()
                         // Small pull-down spinner while a refresh runs over an existing list
                         binding.swipeRefresh.isRefreshing = refreshing && !noPapers
                         adapter.submitList(papers)
@@ -127,15 +125,30 @@ class DiscoverFragment : Fragment() {
                     }.collect { text -> binding.tvLastUpdated.text = text }
                 }
                 launch {
-                    viewModel.refreshFailed.collect {
-                        Snackbar.make(binding.root, R.string.refresh_failed, Snackbar.LENGTH_LONG)
-                            .setAction(R.string.retry) { viewModel.refresh() }
-                            .show()
+                    viewModel.refreshError.collect { message ->
+                        // With an empty list, showEmptyState() shows the error instead
+                        val hasPapers = !viewModel.papers.value.isNullOrEmpty()
+                        if (message != null && hasPapers) {
+                            Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+                                .setAction(R.string.retry) { viewModel.refresh() }
+                                .show()
+                            viewModel.refreshError.value = null   // show it only once
+                        }
                     }
                 }
             }
         }
         return binding.root
+    }
+
+    // Why is the list empty? Nothing matches the filter, loading failed, or there is no data yet.
+    private fun showEmptyState(binding: FragmentDiscoverBinding) {
+        if (viewModel.filter.value != SearchFilter()) {
+            binding.stateView.showMessage(R.string.search_no_results)
+        } else {
+            val message = viewModel.refreshError.value ?: R.string.paper_list_empty
+            binding.stateView.showMessage(message, onRetry = { viewModel.refresh() })
+        }
     }
 
     // Shows the filter on the screen: search text, active filter chips and the selected area chip
