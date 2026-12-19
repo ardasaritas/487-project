@@ -20,8 +20,12 @@ import com.example.paper_tracker_project_487.data.local.entity.PaperEntity
 import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.databinding.ActivityPaperDetailBinding
 import com.example.paper_tracker_project_487.databinding.ViewCategoryChipBinding
+import com.example.paper_tracker_project_487.ui.reader.PdfReaderActivity
 import com.example.paper_tracker_project_487.util.PaperFormatter
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
+import java.io.File
 
 // All information about one paper
 class PaperDetailActivity : AppCompatActivity() {
@@ -50,7 +54,8 @@ class PaperDetailActivity : AppCompatActivity() {
         // Collect only while the screen is visible
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.paper.collect { paper -> showPaper(paper) }
+                launch { viewModel.paper.collect { paper -> showPaper(paper) } }
+                launch { viewModel.downloadStatus.collect { status -> showDownloadStatus(status) } }
             }
         }
     }
@@ -86,6 +91,47 @@ class PaperDetailActivity : AppCompatActivity() {
             if (paper.isRead) R.string.detail_mark_unread else R.string.detail_mark_read
         )
         binding.btnRead.setOnClickListener { viewModel.setRead(!paper.isRead) }
+
+        // Not downloaded: "Download PDF". Downloaded: "Read offline" and "Delete download".
+        val isDownloaded = paper.localPdfPath != null
+        binding.btnDownload.isVisible = !isDownloaded
+        binding.btnReadOffline.isVisible = isDownloaded
+        binding.btnDeletePdf.isVisible = isDownloaded
+        binding.btnDownload.setOnClickListener { viewModel.downloadPdf(paper) }
+        binding.btnReadOffline.setOnClickListener { openPdf(paper) }
+        binding.btnDeletePdf.setOnClickListener { askToDeletePdf(paper) }
+    }
+
+    private fun showDownloadStatus(status: DownloadStatus) {
+        binding.downloadProgress.isVisible = status == DownloadStatus.DOWNLOADING
+        binding.btnDownload.isEnabled = status != DownloadStatus.DOWNLOADING
+        binding.btnDownload.setText(
+            when (status) {
+                DownloadStatus.IDLE -> R.string.pdf_download
+                DownloadStatus.DOWNLOADING -> R.string.pdf_downloading
+                DownloadStatus.FAILED -> R.string.pdf_download_failed
+            }
+        )
+    }
+
+    private fun openPdf(paper: PaperEntity) {
+        val path = paper.localPdfPath.orEmpty()
+        if (File(path).exists()) {
+            startActivity(PdfReaderActivity.newIntent(this, paper.title, path))
+        } else {
+            // The file was removed outside the app: show the Download button again
+            viewModel.deletePdf(paper)
+            Snackbar.make(binding.root, R.string.pdf_missing, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    private fun askToDeletePdf(paper: PaperEntity) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pdf_delete_title)
+            .setMessage(paper.title)
+            .setPositiveButton(R.string.delete) { _, _ -> viewModel.deletePdf(paper) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     // Readable research areas instead of arXiv codes. distinct(): two unknown codes

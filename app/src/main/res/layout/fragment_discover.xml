@@ -158,15 +158,12 @@
         android:layout_gravity="center"
         android:indeterminate="true" />
 
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="wrap_content"
+    <include
+        android:id="@+id/stateView"
+        layout="@layout/view_state"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:padding="@dimen/screen_padding"
-        android:text="@string/paper_list_empty"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
         android:visibility="gone" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

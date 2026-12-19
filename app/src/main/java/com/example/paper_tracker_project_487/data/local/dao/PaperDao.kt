@@ -44,6 +44,10 @@ interface PaperDao {
     @Query("SELECT * FROM papers WHERE isBookmarked = 1 ORDER BY bookmarkedAt DESC")
     fun observeBookmarked(): Flow<List<PaperEntity>>
 
+    // Papers with a downloaded PDF (FR-07)
+    @Query("SELECT * FROM papers WHERE localPdfPath IS NOT NULL ORDER BY title")
+    fun observeDownloaded(): Flow<List<PaperEntity>>
+
     @Query("SELECT * FROM papers WHERE arxivId = :arxivId")
     fun getById(arxivId: String): Flow<PaperEntity?>
 
