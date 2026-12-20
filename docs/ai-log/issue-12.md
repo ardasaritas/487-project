@@ -159,6 +159,77 @@ Owner: Başak Uran · Branch: `issue-12-ui-polish`
 
 **Result:** The choice is right, but the daily quota is used. The test will run later. No code changed.
 
+### Prompt 16
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 01:42
+
+> su firebase e koyduğumuz file ı terkar verebilir misin bulamıyorum
+
+**Result:** Sent `app-debug.apk` again and showed its folder. No code changed.
+
+### Prompt 17
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 01:46
+
+> testi başlattım da ne zaman sonuç alırım
+
+**Result:** Explained how long a Robo test takes. No code changed.
+
+### Prompt 18
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 01:46
+
+> amerikadan cihaz çalıştırıyorum da ben türkiyedeyim bir saat farkı yaratırmmı
+
+**Result:** Explained that the device location does not affect the test. No code changed.
+
+### Prompt 19
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 02:01
+
+> testin sonuçlarını nasıl raporlıcam ve projede koyulması isteniyor mu isteniyorsa ne şekilde
+
+**Result:** Explained what the report needs. No code changed.
+
+### Prompt 20
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 02:02
+
+> ben direkt sana firebase linkiniv ersem erişebiliyoru musun direkt sen hazırlasan hepsini
+
+**Result:** Explained that the Firebase page needs the owner's Google sign-in. No code changed.
+
+### Prompt 21
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 02:10
+
+> (screenshots of the Test Lab summary and device list, four zip files with Robo results, and the Test Lab link)
+
+**Result:** Filled in `docs/testing-report.md` from these results, added the images in `docs/images/testing/` and exported `docs/testing-report.pdf`. The cause of the A38 failure is not confirmed yet.
+
+### Prompt 22
+
+- **Tool:** Claude (Claude Opus 5.5)
+- **By:** Başak Uran
+- **Time:** 2026-12-21 02:24
+
+> (screenshot and sitemap of a second Robo run on one device)
+> projeyi kapatmıştım su an runlamıyorum, sen güncel haini çekip sora bu cihazı da rapora ekleyerek sonra da raporu projeye ekleyerek repoya pushlar mısın. sonrasında da agent.md gibi ai related md dosyalarını kaldırarak projeyi submit etmeye hazır sekilde zip olarak ver.
+
+**Result:** Added the Galaxy A56 5G run to `docs/testing-report.md` and the PDF, pushed the branch and merged it into `main`. Made a submission zip without the agent instruction files.
+
 ## Match report
 
 _Last updated 2026-12-19, branch `issue-12-ui-polish`._
@@ -176,8 +247,8 @@ The agent had the syllabus and Lab Guide 1, not the other lab guides. Course top
 | AC: images are vectors or have every density | Checked: all icons are vectors, the app icon has mdpi to xxxhdpi | `res/drawable`, `res/mipmap-*` |
 | AC: icons have content descriptions | Checked in all layouts. **Accessibility Scanner not run yet** | `res/layout` |
 | AC: template leftovers and unused resources removed | Two `Example…Test` files removed. No unused resource found | `app/src/test`, `app/src/androidTest` |
-| AC: tested on at least 5 real devices, rubric "Testing report [5]" | **Not done yet** | `docs/testing-report.md` |
-| AC: report exported to PDF | **Not done yet** | n/a |
+| AC: tested on at least 5 real devices, rubric "Testing report [5]" | Firebase Test Lab, 5 real devices ran: 4 passed, 1 failed (A38, cause not confirmed); 1 more was skipped | `docs/testing-report.md` |
+| AC: report exported to PDF | Done | `docs/testing-report.pdf` |
 
 ### 3. Graded-constraint check
 
