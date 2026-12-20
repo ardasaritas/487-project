@@ -10,6 +10,7 @@ import com.example.paper_tracker_project_487.data.model.ResearchArea
 import com.example.paper_tracker_project_487.data.model.ResearchAreaCount
 import com.example.paper_tracker_project_487.data.model.SearchFilter
 import com.example.paper_tracker_project_487.data.repository.PaperRepository
+import com.example.paper_tracker_project_487.util.NetworkMonitor
 import com.example.paper_tracker_project_487.worker.SyncScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,8 +83,11 @@ class PapersViewModel(application: Application) : AndroidViewModel(application) 
 
     // Debug "Sync now": runs the WorkManager job once instead of refreshing here,
     // so the demo shows the real background worker (Background Task Inspector)
-    fun syncNow() {
+    // Returns false (and starts nothing) when the phone is offline, so the screen can say it failed.
+    fun syncNow(): Boolean {
+        if (!NetworkMonitor.isOnline(getApplication())) return false
         SyncScheduler.syncNow(getApplication())
+        return true
     }
 
     fun refresh() {

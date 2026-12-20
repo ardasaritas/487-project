@@ -229,8 +229,9 @@ class DiscoverFragment : Fragment() {
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 if (menuItem.itemId != R.id.actionSyncNow) return false
-                viewModel.syncNow()
-                Snackbar.make(binding.root, R.string.sync_now_started, Snackbar.LENGTH_SHORT).show()
+                val started = viewModel.syncNow()
+                val message = if (started) R.string.sync_now_started else R.string.sync_now_failed
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
                 return true
             }
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)

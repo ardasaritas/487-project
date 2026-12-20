@@ -3,6 +3,7 @@ package com.example.paper_tracker_project_487.util
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 
@@ -28,5 +29,14 @@ class NetworkMonitor(
 
     fun stop() {
         connectivityManager.unregisterNetworkCallback(callback)
+    }
+
+    companion object {
+        // One-time check (no callback): is there a network with internet right now?
+        fun isOnline(context: Context): Boolean {
+            val manager = context.getSystemService(ConnectivityManager::class.java)
+            val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
     }
 }
