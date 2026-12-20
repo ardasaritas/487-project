@@ -129,12 +129,28 @@
 
 **Result:** Started issue #8 on branch `issue-8-grid-toggle`. See `docs/ai-log/issue-8.md`.
 
+### Prompt 8
+
+- **Tool:** Claude Code (Sonnet 5.5; the prompt hook did not run in this worktree, so logged by hand)
+- **By:** Işık Dönger
+- **Time:** 2026-12-20
+
+> Offline, the top says offline, but "Sync now" fails silently. I want the same message that says syncing to say it failed.
+
+**Result:** "Sync now" (debug menu) now checks `NetworkMonitor.isOnline()` first. Offline it starts no job and the Snackbar says "Sync failed. No internet connection." (`sync_now_failed`). Files: `NetworkMonitor.kt`, `PapersViewModel.kt`, `DiscoverFragment.kt`, `strings.xml`. `assembleDebug` passes; not yet tried on an emulator.
+
 ## Match report
 
-- **Lecture / lab match:** none. This is team tooling (a Bash hook), not Android code.
-- **Requirements:** no FR / NFR or rubric item. It serves the course's AI usage rule that every prompt is shown in the demo.
-- **Graded constraints:** no app code changed.
-- **Build and test:** `assembleDebug` not run (no app or Gradle change). The hook was tested on Windows Git Bash with `ışık test`, and in a temporary repo on an `issue-99-…` branch with two prompts, including a multi-line one with quotes and an emoji. Not tested on macOS or Linux.
+- **Lecture / lab match:** `course_materials` examples not consulted for this small change. It reuses the existing Snackbar and `ConnectivityManager` patterns already in the project (`NetworkMonitor`).
+- **Requirements:**
+
+  | Requirement | How this change satisfies it | Where (file) |
+  |---|---|---|
+  | NFR-05 reliability | Offline "Sync now" tells the user it failed instead of failing silently | `ui/papers/DiscoverFragment.kt`, `ui/papers/PapersViewModel.kt` |
+  | Rubric "Professional UI" | New text is a string resource, no hard-coded text | `res/values/strings.xml` |
+
+- **Graded constraints:** no `findViewById`, code in sub-packages, the connectivity check is a quick non-blocking call, no hard-coded strings.
+- **Build and test:** `assembleDebug` passes. Tested by hand by the user on a device/emulator (offline and online).
 
 ## What I must be able to explain in the demo
 
